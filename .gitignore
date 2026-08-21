@@ -1,0 +1,27 @@
+# Byggeresultater
+build/
+app/build/
+.gradle/
+.kotlin/
+*.apk
+*.aab
+
+# Maskinspecifik sti til Android SDK — skal ikke deles
+local.properties
+
+# IDE- og værktøjsindstillinger
+.idea/
+.vscode/
+.claude/
+*.iml
+.DS_Store
+
+# Personlige data — mit eget lottoregnskab hører ikke hjemme i et offentligt repo
+Lotto.xlsx
+*.json.backup
+lotto_backup_*.json
+
+# Signeringsnøgler — må ALDRIG committes
+*.jks
+*.keystore
+keystore.properties

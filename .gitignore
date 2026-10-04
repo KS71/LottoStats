@@ -25,3 +25,10 @@ lotto_backup_*.json
 *.jks
 *.keystore
 keystore.properties
+
+# Firebase-konfiguration (ikke hemmelig, men hører ikke hjemme i et offentligt repo)
+app/google-services.json
+
+# Signeringsnøgle i mappe uden filendelse + release-bygninger
+KeyStore/
+app/release/

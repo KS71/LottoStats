@@ -27,8 +27,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dk.lottotracker.R
 import dk.lottotracker.ui.PurchaseViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -44,10 +46,10 @@ fun GuideScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text("Sådan bruger du appen", fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.guide_title), fontWeight = FontWeight.Bold) },
             navigationIcon = {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Tilbage")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                 }
             },
             colors = TopAppBarDefaults.topAppBarColors(
@@ -63,9 +65,7 @@ fun GuideScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                "Appen holder styr på, hvad du bruger på lotto — og hvad du får igen. " +
-                    "Du taster hvert køb ind, og senere hvad du vandt. Så regner appen ud, " +
-                    "hvor stor en del af dine penge du har fået tilbage.",
+                stringResource(R.string.guide_intro),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp)
@@ -73,95 +73,73 @@ fun GuideScreen(
 
             // Kernen i guiden: hvorfor de tre typer opfører sig forskelligt
             if (lotterierEnabled || skrabelodderEnabled) {
-                GuideCard("De forskellige typer") {
+                GuideCard(stringResource(R.string.guide_types_card_title)) {
                     Text(
-                        "Typerne opfører sig forskelligt, fordi du får resultatet at vide " +
-                            "på forskellige tidspunkter.",
+                        stringResource(R.string.guide_types_intro),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
                     TypeBlock(
-                        name = "Lotto",
-                        timing = "Resultatet kommer senere",
-                        body = "Du køber en eller flere rækker, måske en hel kupon, til en trækning, " +
-                            "og først bagefter ved du, om du vandt. Derfor får købet status " +
-                            "\"Afventer\", indtil du selv taster resultatet ind."
+                        name = stringResource(R.string.category_lotto),
+                        timing = stringResource(R.string.guide_type_lotto_timing),
+                        body = stringResource(R.string.guide_type_lotto_body)
                     )
 
                     if (lotterierEnabled) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         TypeBlock(
-                            name = "Lotteri",
-                            timing = "Betaling og gevinst hænger ikke sammen",
-                            body = "Du betaler for et lodnummer — måske hver måned eller hvert kvartal — " +
-                                "og beholder nummeret i lang tid. Gevinster dukker op undervejs uden at " +
-                                "høre til én bestemt betaling. Derfor registrerer du betalinger og " +
-                                "gevinster hver for sig, og der findes ingen \"Afventer\"."
+                            name = stringResource(R.string.category_lotteri),
+                            timing = stringResource(R.string.guide_type_lotteri_timing),
+                            body = stringResource(R.string.guide_type_lotteri_body)
                         )
                     }
 
                     if (skrabelodderEnabled) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         TypeBlock(
-                            name = "Skrabelod",
-                            timing = "Resultatet kender du med det samme",
-                            body = "Du skraber loddet på stedet og ved straks, om der var gevinst. " +
-                                "Derfor taster du pris og gevinst ind på én gang. Vandt du ingenting, " +
-                                "lader du bare gevinstfeltet stå tomt."
+                            name = stringResource(R.string.category_skrabelod),
+                            timing = stringResource(R.string.guide_type_skrabelod_timing),
+                            body = stringResource(R.string.guide_type_skrabelod_body)
                         )
                     }
                 }
             }
 
-            GuideCard("Sådan gør du") {
-                Step(1, "Tryk på den runde +-knap nederst for at tilføje et køb.")
-                Step(2, "Udfyld felterne og tryk Gem.")
-                Step(
-                    3,
-                    "Når lottotrækningen er sket, går du til fanen \"Afventer\", trykker på " +
-                        "købet og taster gevinsten ind — eller markerer det som tabt."
-                )
+            GuideCard(stringResource(R.string.guide_howto_card_title)) {
+                Step(1, stringResource(R.string.guide_step1))
+                Step(2, stringResource(R.string.guide_step2))
+                Step(3, stringResource(R.string.guide_step3))
                 if (lotterierEnabled) {
-                    Step(
-                        4,
-                        "Vinder du på et lotteri, går du til fanen \"Lotterier\", trykker på " +
-                            "lotteriet og tilføjer gevinsten."
-                    )
+                    Step(4, stringResource(R.string.guide_step4))
                 }
             }
 
-            GuideCard("Dato og klokkeslæt") {
+            GuideCard(stringResource(R.string.guide_datetime_card_title)) {
                 Text(
-                    "Når du gemmer et køb, skal du udfylde to felter, der ikke betyder det samme.",
+                    stringResource(R.string.guide_datetime_intro),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 TypeBlock(
-                    name = "Trækningsdato",
-                    timing = "Ikke den dag du købte sedlen",
-                    body = "Datoen for den trækning, du spiller med til. Det er den, der afgør " +
-                        "hvilken måned købet tæller med i — både i listen og i statistikken."
+                    name = stringResource(R.string.label_draw_date),
+                    timing = stringResource(R.string.guide_draw_date_timing),
+                    body = stringResource(R.string.guide_draw_date_body2)
                 )
                 TypeBlock(
-                    name = "Købt kl.",
-                    timing = "Står trykt på din lottoseddel",
-                    body = "Tidspunktet hvor du købte sedlen. Køber du flere sedler til samme " +
-                        "trækning, er klokkeslættet det eneste, der skiller dem ad — så kan du " +
-                        "finde den rigtige seddel igen, når du senere skal taste resultatet ind."
+                    name = stringResource(R.string.label_bought_time),
+                    timing = stringResource(R.string.guide_bought_time_timing),
+                    body = stringResource(R.string.guide_bought_time_body2)
                 )
             }
 
             if (clubsEnabled) {
-                GuideCard("Klubber") {
+                GuideCard(stringResource(R.string.guide_clubs_card_title)) {
                     Text(
-                        "Spiller du sammen med andre i en lottoklub, kan du sætte en klub på hvert " +
-                            "køb. Så kan du bagefter se, hvilken klub der giver dig mest tilbage.\n\n" +
-                            "Spiller du alene, lader du bare klubfeltet stå tomt.",
+                        stringResource(R.string.guide_clubs_body),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Text(
-                        "Vigtigt: skriv kun din egen andel. Køber I for 210 kr sammen, og du lægger " +
-                            "70 kr, skriver du 70 kr — og senere din egen del af gevinsten.",
+                        stringResource(R.string.guide_clubs_note),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.primary
@@ -169,55 +147,44 @@ fun GuideScreen(
                 }
             }
 
-            GuideCard("Statistikken") {
+            GuideCard(stringResource(R.string.guide_stats_card_title)) {
                 Text(
-                    "Retur viser, hvor stor en del af dine penge du har fået tilbage. Køber du for " +
-                        "1.000 kr og vinder 300 kr, er returen 30 %.\n\n" +
-                        "Nettoresultat er forskellen mellem det, du har købt for, og det, du har vundet.",
+                    stringResource(R.string.guide_stats_body1),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
-                    "Øverst kan du vælge år. Vælger du et bestemt år, gælder det for hele siden — " +
-                        "både tal, grafer og tabel. Vælger du \"Alle år\", ser du hele din historik, " +
-                        "og tabellen nederst viser ét år ad gangen i stedet for måneder.",
+                    stringResource(R.string.guide_stats_body2),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
-                    "Kun afgjorte køb tæller med. Et lottokøb, der stadig afventer et resultat, " +
-                        "indgår ikke i beregningerne.",
+                    stringResource(R.string.guide_stats_body3),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
-            GuideCard("Husk backup") {
+            GuideCard(stringResource(R.string.guide_backup_card_title)) {
                 Text(
-                    "Alle dine data ligger kun på din telefon. Intet sendes nogen steder hen, og " +
-                        "der er ingen konto eller sky.\n\nDet betyder også, at dine data forsvinder, " +
-                        "hvis du afinstallerer appen eller skifter telefon.",
+                    stringResource(R.string.guide_backup_body1),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
-                    "Tag derfor en backup en gang imellem under Indstillinger → Eksportér backup, " +
-                        "og gem filen et sikkert sted.",
+                    stringResource(R.string.guide_backup_body2),
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
 
-            GuideCard("Tilpas appen") {
+            GuideCard(stringResource(R.string.guide_customize_card_title)) {
                 Text(
-                    "Bruger du ikke klubber, lotterier eller skrabelodder, kan du slå dem fra " +
-                        "øverst under Indstillinger. Så forsvinder de fra hele appen — men intet " +
-                        "bliver slettet, og du kan altid slå dem til igen.\n\n" +
-                        "Samme sted kan du tilføje, omdøbe og fjerne dine egne spil, lotterier og klubber.",
+                    stringResource(R.string.guide_customize_body),
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
 
             Text(
-                "Held og lykke 🍀",
+                stringResource(R.string.guide_good_luck),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 24.dp)

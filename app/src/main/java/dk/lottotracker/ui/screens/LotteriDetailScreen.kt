@@ -35,8 +35,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dk.lottotracker.R
 import dk.lottotracker.data.Purchase
 import dk.lottotracker.ui.CATEGORY_LOTTERI
 import dk.lottotracker.ui.PurchaseViewModel
@@ -71,7 +73,7 @@ fun LotteriDetailScreen(
                 title = { Text(lotteri, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Tilbage")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -81,7 +83,7 @@ fun LotteriDetailScreen(
         },
         floatingActionButton = {
             FloatingActionButton(onClick = { showAddWin = true }) {
-                Icon(Icons.Filled.Add, contentDescription = "Tilføj gevinst")
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.lotteri_add_win_title))
             }
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -98,16 +100,16 @@ fun LotteriDetailScreen(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    SummaryItem("Købt", money(bought))
-                    SummaryItem("Vundet", money(won))
-                    SummaryItem("Retur", percent(ret))
+                    SummaryItem(stringResource(R.string.stat_bought), money(bought))
+                    SummaryItem(stringResource(R.string.stat_won), money(won))
+                    SummaryItem(stringResource(R.string.stat_return), percent(ret))
                 }
             }
 
             if (entries.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
-                        "Ingen betalinger eller gevinster endnu.",
+                        stringResource(R.string.lotteri_empty_entries),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -179,7 +181,7 @@ private fun EntryRow(entry: Purchase, onClick: () -> Unit) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    if (isPayment) "Betaling" else "Gevinst",
+                    stringResource(if (isPayment) R.string.entry_payment else R.string.entry_win),
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.bodyMedium
                 )

@@ -1,4 +1,4 @@
-# Lotto Stats
+# Lotto Tracker
 
 En Android-app til at holde styr på, hvad man bruger på lotto — og hvad man får igen.
 

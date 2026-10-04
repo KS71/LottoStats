@@ -360,6 +360,7 @@ class PurchaseViewModel(app: Application) : AndroidViewModel(app) {
         if (trimmedClub in _hiddenClubs.value) {
             saveClubs(_customClubs.value, _hiddenClubs.value - trimmedClub)
         }
+        dk.lottotracker.Analytics.log("add_purchase", "category" to "lotto")
         viewModelScope.launch {
             dao.insert(
                 Purchase(
@@ -378,6 +379,7 @@ class PurchaseViewModel(app: Application) : AndroidViewModel(app) {
      * samme — 0 kr betyder at loddet ikke gav noget. Der findes ingen "afventer".
      */
     fun addScratchCard(type: String, price: Double, won: Double, timestamp: Long) {
+        dk.lottotracker.Analytics.log("add_purchase", "category" to "scratch_card")
         viewModelScope.launch {
             dao.insert(
                 Purchase(
@@ -394,6 +396,7 @@ class PurchaseViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Ny lotteri-betaling. Gemmes med det samme, færdig — der findes ingen "afventer" for lotterier. */
     fun addLotteryPayment(lotteri: String, price: Double, timestamp: Long) {
+        dk.lottotracker.Analytics.log("add_purchase", "category" to "lottery_payment")
         viewModelScope.launch {
             dao.insert(
                 Purchase(
@@ -410,6 +413,7 @@ class PurchaseViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Ny lotteri-gevinst. Uafhængig af en bestemt betaling — bare knyttet til lotteriet. */
     fun addLotteryWin(lotteri: String, amount: Double, timestamp: Long = System.currentTimeMillis()) {
+        dk.lottotracker.Analytics.log("add_purchase", "category" to "lottery_win")
         viewModelScope.launch {
             dao.insert(
                 Purchase(

@@ -10,6 +10,7 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -25,7 +26,7 @@ fun DatePickerModal(
             TextButton(onClick = { state.selectedDateMillis?.let(onConfirm) }) { Text("OK") }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Annuller") }
+            TextButton(onClick = onDismiss) { Text(stringResource(dk.lottotracker.R.string.common_cancel)) }
         }
     ) {
         DatePicker(state = state)
@@ -51,7 +52,7 @@ fun TimePickerModal(
             TextButton(onClick = { onConfirm(state.hour, state.minute) }) { Text("OK") }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Annuller") }
+            TextButton(onClick = onDismiss) { Text(stringResource(dk.lottotracker.R.string.common_cancel)) }
         },
         text = { TimePicker(state = state) }
     )

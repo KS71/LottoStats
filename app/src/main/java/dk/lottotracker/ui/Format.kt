@@ -60,17 +60,19 @@ fun signedMoney(value: Double): String {
 }
 
 /** Kort resultat-tekst til et køb. */
-fun Purchase.resultLabel(): String = when {
-    won == null -> "Afventer"
-    won == 0.0 -> "Tabt"
+fun Purchase.resultLabel(pendingLabel: String, lostLabel: String): String = when {
+    won == null -> pendingLabel
+    won == 0.0 -> lostLabel
     else -> "+" + money(won)
 }
 
 /**
  * Vises i stedet for klubnavnet når et lotto-køb ikke hører til en klub —
  * altså når man har spillet alene. Klub er valgfri, og gemmes som tom tekst.
+ * Den danske konstant bruges som intern nøgle/fallback (fx til at sammenligne data);
+ * den lokaliserede visningstekst hentes separat via stringResource(R.string.solo_club_label).
  */
 const val SOLO_CLUB_LABEL = "Alene"
 
 /** Klubnavnet som det skal vises. Tom klub betyder "spillet alene". */
-fun Purchase.clubLabel(): String = club.ifBlank { SOLO_CLUB_LABEL }
+fun Purchase.clubLabel(soloLabel: String = SOLO_CLUB_LABEL): String = club.ifBlank { soloLabel }

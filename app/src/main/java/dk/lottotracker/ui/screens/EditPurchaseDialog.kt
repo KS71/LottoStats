@@ -31,15 +31,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dk.lottotracker.R
 import dk.lottotracker.data.Purchase
 import dk.lottotracker.ui.CATEGORY_LOTTO
 import dk.lottotracker.ui.PurchaseViewModel
-import dk.lottotracker.ui.SOLO_CLUB_LABEL
 import dk.lottotracker.ui.formatDate
 import dk.lottotracker.ui.formatTime
 import dk.lottotracker.ui.toEpochMillis
@@ -85,7 +86,7 @@ fun EditPurchaseDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (isLotto) "Rediger køb" else "Rediger skrabelod") },
+        title = { Text(stringResource(if (isLotto) R.string.edit_purchase_title else R.string.edit_scratch_title)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -94,7 +95,7 @@ fun EditPurchaseDialog(
                 // Spil / type
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        if (isLotto) "Spil" else "Type",
+                        stringResource(if (isLotto) R.string.label_game else R.string.label_type),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -135,8 +136,8 @@ fun EditPurchaseDialog(
                         OutlinedTextField(
                             value = club,
                             onValueChange = { club = it },
-                            label = { Text("Klub (valgfri)") },
-                            placeholder = { Text("Tom = $SOLO_CLUB_LABEL") },
+                            label = { Text(stringResource(R.string.club_optional)) },
+                            placeholder = { Text(stringResource(R.string.club_placeholder_edit, stringResource(R.string.solo_club_label))) },
                             singleLine = true,
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.fillMaxWidth()
@@ -170,7 +171,7 @@ fun EditPurchaseDialog(
                 OutlinedTextField(
                     value = priceText,
                     onValueChange = { priceText = it },
-                    label = { Text("Pris (kr)") },
+                    label = { Text(stringResource(R.string.label_price_kr)) },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -185,7 +186,7 @@ fun EditPurchaseDialog(
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         Text(
-                            "Trækningsdato",
+                            stringResource(R.string.label_draw_date),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -209,7 +210,7 @@ fun EditPurchaseDialog(
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         Text(
-                            "Købt kl.",
+                            stringResource(R.string.label_bought_time),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -243,10 +244,10 @@ fun EditPurchaseDialog(
                     )
                 },
                 enabled = canSave
-            ) { Text("Gem") }
+            ) { Text(stringResource(R.string.common_save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Annuller") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
         }
     )
 

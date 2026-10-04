@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -24,9 +25,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dk.lottotracker.R
 import dk.lottotracker.data.Purchase
 import dk.lottotracker.ui.formatDate
 import dk.lottotracker.ui.formatTime
@@ -86,20 +89,20 @@ fun AddWinDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Tilføj gevinst") },
+        title = { Text(stringResource(R.string.lotteri_add_win_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(lotteri)
                 OutlinedTextField(
                     value = amountText,
                     onValueChange = { amountText = it },
-                    label = { Text("Gevinst (kr)") },
+                    label = { Text(stringResource(R.string.label_prize_kr)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text(
-                    "Hvornår vandt du?",
+                    stringResource(R.string.lotteri_when_won),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -110,10 +113,10 @@ fun AddWinDialog(
             TextButton(
                 onClick = { parsed?.let { onSave(it, LocalDateTime.of(date, time).toEpochMillis()) } },
                 enabled = parsed != null && parsed > 0
-            ) { Text("Gem") }
+            ) { Text(stringResource(R.string.common_save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Annuller") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
         }
     )
 
@@ -145,13 +148,17 @@ fun AddWinDialog(
 /**
  * Redigér eller slet en eksisterende lotteri-hændelse (betaling eller gevinst).
  * En betaling har price > 0 (og won == 0.0); en gevinst har price == 0.0 og won > 0.
+ *
+ * [onRegisterWin] er en genvej til at oprette en gevinst på samme lotteri. Gevinsten
+ * bliver en selvstændig post - den knyttes ikke til den betaling man står på.
  */
 @Composable
 fun EditLotteriEntryDialog(
     purchase: Purchase,
     onDismiss: () -> Unit,
     onSave: (Purchase) -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onRegisterWin: (() -> Unit)? = null
 ) {
     val isPayment = purchase.price > 0.0
     val initialAmount = if (isPayment) purchase.price else (purchase.won ?: 0.0)
@@ -165,24 +172,34 @@ fun EditLotteriEntryDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (isPayment) "Rediger betaling" else "Rediger gevinst") },
+        title = { Text(stringResource(if (isPayment) R.string.lotteri_edit_payment_title else R.string.lotteri_edit_win_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(purchase.game)
                 OutlinedTextField(
                     value = amountText,
                     onValueChange = { amountText = it },
-                    label = { Text(if (isPayment) "Pris (kr)" else "Gevinst (kr)") },
+                    label = { Text(stringResource(if (isPayment) R.string.label_price_kr else R.string.label_prize_kr)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text(
-                    "Dato",
+                    stringResource(R.string.label_date),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 DateTimeRow(date, time, onPickDate = { showDatePicker = true }, onPickTime = { showTimePicker = true })
+
+                if (isPayment && onRegisterWin != null) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    TextButton(
+                        onClick = onRegisterWin,
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+                    ) {
+                        Text(stringResource(R.string.lotteri_register_win_shortcut))
+                    }
+                }
             }
         },
         confirmButton = {
@@ -196,12 +213,12 @@ fun EditLotteriEntryDialog(
                     }
                 },
                 enabled = parsed != null && parsed > 0
-            ) { Text("Gem") }
+            ) { Text(stringResource(R.string.common_save)) }
         },
         dismissButton = {
             Row {
-                TextButton(onClick = onDelete) { Text("Slet", color = MaterialTheme.colorScheme.error) }
-                TextButton(onClick = onDismiss) { Text("Annuller") }
+                TextButton(onClick = onDelete) { Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
             }
         }
     )

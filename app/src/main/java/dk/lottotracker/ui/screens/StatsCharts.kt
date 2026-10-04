@@ -23,9 +23,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dk.lottotracker.R
 import dk.lottotracker.ui.theme.WinGreen
 
 /** Én søjle i søjlediagrammet og én række i måneds-/årstabellen. */
@@ -64,7 +66,7 @@ fun BucketBarCard(title: String, buckets: List<ChartBucket>) {
             val maxValue = buckets.maxOfOrNull { maxOf(it.bought, it.won) } ?: 0.0
             if (buckets.isEmpty() || maxValue <= 0.0) {
                 Text(
-                    "Ingen tal at vise endnu.",
+                    stringResource(R.string.chart_no_data),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -72,8 +74,8 @@ fun BucketBarCard(title: String, buckets: List<ChartBucket>) {
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                LegendDot("Købt", boughtColor)
-                LegendDot("Vundet", wonColor)
+                LegendDot(stringResource(R.string.stat_bought), boughtColor)
+                LegendDot(stringResource(R.string.stat_won), wonColor)
             }
 
             Canvas(

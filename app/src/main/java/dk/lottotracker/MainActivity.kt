@@ -1,9 +1,9 @@
 package dk.lottotracker
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,17 +21,22 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.PieChart
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,13 +54,15 @@ import dk.lottotracker.ui.screens.AddPurchaseScreen
 import dk.lottotracker.ui.screens.GuideScreen
 import dk.lottotracker.ui.screens.HomeScreen
 import dk.lottotracker.ui.screens.LotteriDetailScreen
+import dk.lottotracker.ui.screens.PrivacyPolicyScreen
 import dk.lottotracker.ui.screens.SettingsScreen
 import dk.lottotracker.ui.screens.StatsScreen
 import dk.lottotracker.ui.theme.LottoTheme
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Analytics.init(this)
         enableEdgeToEdge()
         setContent {
             LottoTheme {
@@ -74,10 +81,31 @@ private fun AppRoot() {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
+    val context = LocalContext.current
+    var showAnalyticsPrompt by remember { mutableStateOf(!Analytics.hasAsked(context)) }
+    LaunchedEffect(currentRoute) { currentRoute?.let { Analytics.logScreen(it) } }
+    if (showAnalyticsPrompt) {
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text(stringResource(R.string.analytics_prompt_title)) },
+            text = { Text(stringResource(R.string.analytics_prompt_body)) },
+            confirmButton = {
+                TextButton(onClick = { Analytics.setEnabled(context, true); showAnalyticsPrompt = false }) {
+                    Text(stringResource(R.string.analytics_prompt_yes))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { Analytics.setEnabled(context, false); showAnalyticsPrompt = false }) {
+                    Text(stringResource(R.string.analytics_prompt_no))
+                }
+            }
+        )
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            if (currentRoute !in listOf("add", "settings", "lotteriDetail", "guide")) {
+            if (currentRoute !in listOf("add", "settings", "lotteriDetail", "guide", "privacyPolicy")) {
                 BottomBar(
                     currentRoute = currentRoute,
                     onSelect = { route ->
@@ -120,12 +148,18 @@ private fun AppRoot() {
                 SettingsScreen(
                     viewModel = viewModel,
                     onBack = { navController.popBackStack() },
-                    onOpenGuide = { navController.navigate("guide") }
+                    onOpenGuide = { navController.navigate("guide") },
+                    onOpenPrivacyPolicy = { navController.navigate("privacyPolicy") }
                 )
             }
             composable("guide") {
                 GuideScreen(
                     viewModel = viewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable("privacyPolicy") {
+                PrivacyPolicyScreen(
                     onBack = { navController.popBackStack() }
                 )
             }
@@ -161,7 +195,7 @@ private fun BottomBar(
             NavItem(
                 modifier = Modifier.weight(1f),
                 icon = Icons.Filled.Home,
-                label = "Køb",
+                label = stringResource(R.string.nav_kob),
                 selected = currentRoute == "home",
                 onClick = { onSelect("home") }
             )
@@ -177,7 +211,7 @@ private fun BottomBar(
                 ) {
                     Icon(
                         Icons.Filled.Add,
-                        contentDescription = "Nyt køb",
+                        contentDescription = stringResource(R.string.nav_nyt_kob),
                         tint = MaterialTheme.colorScheme.onPrimary
                     )
                 }
@@ -185,7 +219,7 @@ private fun BottomBar(
             NavItem(
                 modifier = Modifier.weight(1f),
                 icon = Icons.Filled.PieChart,
-                label = "Statistik",
+                label = stringResource(R.string.nav_statistik),
                 selected = currentRoute == "stats",
                 onClick = { onSelect("stats") }
             )

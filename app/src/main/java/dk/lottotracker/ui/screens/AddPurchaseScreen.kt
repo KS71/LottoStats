@@ -43,15 +43,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dk.lottotracker.R
 import dk.lottotracker.ui.CATEGORY_LOTTERI
 import dk.lottotracker.ui.CATEGORY_LOTTO
 import dk.lottotracker.ui.CATEGORY_SKRABELOD
 import dk.lottotracker.ui.PurchaseViewModel
-import dk.lottotracker.ui.SOLO_CLUB_LABEL
+import dk.lottotracker.ui.categoryDisplayName
 import dk.lottotracker.ui.formatDate
 import dk.lottotracker.ui.formatTime
 import dk.lottotracker.ui.toEpochMillis
@@ -124,13 +126,13 @@ fun AddPurchaseScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onDone) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Tilbage")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
             }
             Text(
                 when {
-                    isLotto -> "Nyt køb"
-                    isSkrabelod -> "Nyt skrabelod"
-                    else -> "Ny lotteri-betaling"
+                    isLotto -> stringResource(R.string.add_purchase_title)
+                    isSkrabelod -> stringResource(R.string.add_scratch_title)
+                    else -> stringResource(R.string.add_lotteri_title)
                 },
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
@@ -156,7 +158,7 @@ fun AddPurchaseScreen(
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(
-                                c,
+                                categoryDisplayName(c),
                                 textAlign = TextAlign.Center,
                                 maxLines = 1,
                                 style = MaterialTheme.typography.labelLarge,
@@ -180,8 +182,8 @@ fun AddPurchaseScreen(
                     OutlinedTextField(
                         value = club,
                         onValueChange = { club = it },
-                        label = { Text("Klub (valgfri)") },
-                        placeholder = { Text("Spiller du alene? Lad feltet stå tomt") },
+                        label = { Text(stringResource(R.string.club_optional)) },
+                        placeholder = { Text(stringResource(R.string.club_placeholder_add)) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = clubExpanded) },
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
@@ -195,7 +197,7 @@ fun AddPurchaseScreen(
                         // Første valg: ryd feltet, så man hurtigt kan gå tilbage til "alene"
                         if (club.isNotBlank()) {
                             DropdownMenuItem(
-                                text = { Text(SOLO_CLUB_LABEL) },
+                                text = { Text(stringResource(R.string.solo_club_label)) },
                                 onClick = {
                                     club = ""
                                     clubExpanded = false
@@ -217,7 +219,7 @@ fun AddPurchaseScreen(
 
                 // Spil — knapper
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Spil", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.label_game), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.horizontalScroll(rememberScrollState())
@@ -246,7 +248,7 @@ fun AddPurchaseScreen(
                     }
                     if (gameOptions.isEmpty()) {
                         Text(
-                            "Du har ingen lottospil. Tilføj et under Indstillinger → Dine lottospil.",
+                            stringResource(R.string.no_games_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
@@ -255,7 +257,7 @@ fun AddPurchaseScreen(
             } else if (isSkrabelod) {
                 // Skrabelod — knapper
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Type", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.label_type), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.horizontalScroll(rememberScrollState())
@@ -284,7 +286,7 @@ fun AddPurchaseScreen(
                     }
                     if (skrabelodOptions.isEmpty()) {
                         Text(
-                            "Du har ingen skrabelodder. Tilføj et under Indstillinger → Dine skrabelodder.",
+                            stringResource(R.string.no_scratch_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
@@ -293,7 +295,7 @@ fun AddPurchaseScreen(
             } else {
                 // Lotteri — knapper
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Lotteri", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.label_lotteri), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.horizontalScroll(rememberScrollState())
@@ -323,14 +325,13 @@ fun AddPurchaseScreen(
                 }
                 if (lotteriOptions.isEmpty()) {
                     Text(
-                        "Du har ingen lotterier. Tilføj et under Indstillinger → Dine lotterier.",
+                        stringResource(R.string.no_lotteri_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
                     )
                 }
                 Text(
-                    "En lotteri-betaling gemmes med det samme — der er ikke noget der \"afventer\". " +
-                        "Gevinster tastes senere ind under fanen \"Lotterier\".",
+                    stringResource(R.string.lotteri_payment_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -340,7 +341,7 @@ fun AddPurchaseScreen(
             OutlinedTextField(
                 value = priceText,
                 onValueChange = { priceText = it },
-                label = { Text("Pris (kr)") },
+                label = { Text(stringResource(R.string.label_price_kr)) },
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -352,8 +353,8 @@ fun AddPurchaseScreen(
                 OutlinedTextField(
                     value = wonText,
                     onValueChange = { wonText = it },
-                    label = { Text("Gevinst (kr)") },
-                    placeholder = { Text("Ingen gevinst? Lad feltet stå tomt") },
+                    label = { Text(stringResource(R.string.label_prize_kr)) },
+                    placeholder = { Text(stringResource(R.string.prize_placeholder_scratch)) },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -371,7 +372,7 @@ fun AddPurchaseScreen(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "Trækningsdato",
+                            stringResource(R.string.label_draw_date),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -381,7 +382,7 @@ fun AddPurchaseScreen(
                         ) {
                             Icon(
                                 Icons.AutoMirrored.Outlined.HelpOutline,
-                                contentDescription = "Hvad skal jeg vælge her?",
+                                contentDescription = stringResource(R.string.help_time_content_desc),
                                 modifier = Modifier.size(16.dp),
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -406,7 +407,7 @@ fun AddPurchaseScreen(
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     Text(
-                        "Købt kl.",
+                        stringResource(R.string.label_bought_time),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 6.dp, bottom = 6.dp)
@@ -446,9 +447,9 @@ fun AddPurchaseScreen(
             ) {
                 Text(
                     when {
-                        isLotto -> "Gem køb"
-                        isSkrabelod -> "Gem skrabelod"
-                        else -> "Gem betaling"
+                        isLotto -> stringResource(R.string.save_purchase)
+                        isSkrabelod -> stringResource(R.string.save_scratch)
+                        else -> stringResource(R.string.save_payment)
                     },
                     modifier = Modifier.padding(vertical = 4.dp),
                     fontWeight = FontWeight.SemiBold
@@ -460,30 +461,22 @@ fun AddPurchaseScreen(
     if (showTimeHelp) {
         AlertDialog(
             onDismissRequest = { showTimeHelp = false },
-            title = { Text("Dato og klokkeslæt") },
+            title = { Text(stringResource(R.string.time_help_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("De to felter betyder ikke det samme:")
+                    Text(stringResource(R.string.time_help_intro))
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("Trækningsdato", fontWeight = FontWeight.Bold)
-                        Text(
-                            "Datoen for den trækning, du spiller med til — ikke den dag du købte sedlen. " +
-                                "Det er trækningsdatoen, der afgør hvilken måned købet tæller med i."
-                        )
+                        Text(stringResource(R.string.label_draw_date), fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.time_help_draw_date_body))
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("Købt kl.", fontWeight = FontWeight.Bold)
-                        Text(
-                            "Klokkeslættet der står på din lottoseddel, altså hvornår du købte den. " +
-                                "Køber du flere sedler til samme trækning, er klokkeslættet det eneste, " +
-                                "der skiller dem ad — så kan du finde den rigtige seddel igen, når du " +
-                                "senere skal taste resultatet ind."
-                        )
+                        Text(stringResource(R.string.label_bought_time), fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.time_help_bought_time_body))
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showTimeHelp = false }) { Text("Forstået") }
+                TextButton(onClick = { showTimeHelp = false }) { Text(stringResource(R.string.time_help_understood)) }
             }
         )
     }

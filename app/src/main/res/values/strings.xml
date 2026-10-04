@@ -1,3 +1,241 @@
 <resources>
-    <string name="app_name">Lotto</string>
+    <string name="app_name">Lotto Tracker</string>
+
+    <!-- MainActivity / bottom nav -->
+    <string name="nav_kob">Køb</string>
+    <string name="nav_statistik">Statistik</string>
+    <string name="nav_nyt_kob">Nyt køb</string>
+
+    <!-- Common -->
+    <string name="common_cancel">Annuller</string>
+    <string name="common_save">Gem</string>
+    <string name="common_delete">Slet</string>
+    <string name="common_back">Tilbage</string>
+    <string name="label_price_kr">Pris (kr)</string>
+    <string name="label_prize_kr">Gevinst (kr)</string>
+    <string name="label_draw_date">Trækningsdato</string>
+    <string name="label_bought_time">Købt kl.</string>
+    <string name="label_date">Dato</string>
+    <string name="label_game">Spil</string>
+    <string name="label_type">Type</string>
+    <string name="label_lotteri">Lotteri</string>
+    <string name="club_optional">Klub (valgfri)</string>
+
+    <!-- Category display names (internal keys "Lotto"/"Lotteri"/"Skrabelod" are unchanged) -->
+    <string name="category_lotto">Lotto</string>
+    <string name="category_lotteri">Lotteri</string>
+    <string name="category_skrabelod">Skrabelod</string>
+
+    <string name="solo_club_label">Alene</string>
+    <string name="result_pending">Afventer</string>
+    <string name="result_lost">Tabt</string>
+
+    <!-- Pris/gevinst placeholders -->
+    <string name="club_placeholder_edit">Tom = %1$s</string>
+    <string name="club_placeholder_add">Spiller du alene? Lad feltet stå tomt</string>
+    <string name="prize_placeholder_scratch">Ingen gevinst? Lad feltet stå tomt</string>
+
+    <!-- Pickers / lotteri dialogs -->
+    <string name="lotteri_add_win_title">Tilføj gevinst</string>
+    <string name="lotteri_when_won">Hvornår vandt du?</string>
+    <string name="lotteri_register_win_shortcut">Registrér gevinst på dette lotteri</string>
+    <string name="lotteri_edit_payment_title">Rediger betaling</string>
+    <string name="lotteri_edit_win_title">Rediger gevinst</string>
+
+    <!-- LotteriDetailScreen -->
+    <string name="stat_bought">Købt</string>
+    <string name="stat_won">Vundet</string>
+    <string name="stat_return">Retur</string>
+    <string name="lotteri_empty_entries">Ingen betalinger eller gevinster endnu.</string>
+    <string name="entry_payment">Betaling</string>
+    <string name="entry_win">Gevinst</string>
+
+    <!-- EditPurchaseDialog -->
+    <string name="edit_purchase_title">Rediger køb</string>
+    <string name="edit_scratch_title">Rediger skrabelod</string>
+
+    <!-- AddPurchaseScreen -->
+    <string name="add_purchase_title">Nyt køb</string>
+    <string name="add_scratch_title">Nyt skrabelod</string>
+    <string name="add_lotteri_title">Ny lotteri-betaling</string>
+    <string name="no_games_hint">Du har ingen lottospil. Tilføj et under Indstillinger → Dine lottospil.</string>
+    <string name="no_scratch_hint">Du har ingen skrabelodder. Tilføj et under Indstillinger → Dine skrabelodder.</string>
+    <string name="no_lotteri_hint">Du har ingen lotterier. Tilføj et under Indstillinger → Dine lotterier.</string>
+    <string name="lotteri_payment_note">En lotteri-betaling gemmes med det samme - der er ikke noget der \"afventer\". Gevinster tastes senere ind under fanen \"Lotterier\".</string>
+    <string name="help_time_content_desc">Hvad skal jeg vælge her?</string>
+    <string name="save_purchase">Gem køb</string>
+    <string name="save_scratch">Gem skrabelod</string>
+    <string name="save_payment">Gem betaling</string>
+    <string name="time_help_title">Dato og klokkeslæt</string>
+    <string name="time_help_intro">De to felter betyder ikke det samme:</string>
+    <string name="time_help_draw_date_body">Datoen for den trækning, du spiller med til - ikke den dag du købte sedlen. Det er trækningsdatoen, der afgør hvilken måned købet tæller med i.</string>
+    <string name="time_help_bought_time_body">Klokkeslættet der står på din lottoseddel, altså hvornår du købte den. Køber du flere sedler til samme trækning, er klokkeslættet det eneste, der skiller dem ad - så kan du finde den rigtige seddel igen, når du senere skal taste resultatet ind.</string>
+    <string name="time_help_understood">Forstået</string>
+
+    <!-- HomeScreen -->
+    <string name="content_desc_settings">Indstillinger</string>
+    <string name="home_tab_all">Alle (%1$d)</string>
+    <string name="home_tab_pending">Afventer (%1$d)</string>
+    <string name="home_tab_lotteries">Lotterier (%1$d)</string>
+    <string name="home_empty_all">Ingen køb endnu.\nTryk på + for at tilføje dit første.</string>
+    <string name="home_empty_pending">Ingen køb der afventer resultat.</string>
+    <string name="home_month_summary">%1$d køb · Købt %2$s → Vundet %3$s</string>
+    <string name="home_hide_month">Skjul måneden</string>
+    <string name="home_show_month">Vis måneden</string>
+    <string name="home_empty_lotterier">Ingen lotterier endnu.\nTryk på + og vælg \"Lotteri\" for at tilføje en betaling.</string>
+    <string name="stat_bought_won">Købt %1$s · Vundet %2$s</string>
+    <string name="tap_for_details">Tryk for detaljer</string>
+    <string name="result_dialog_title_lotto">Resultat</string>
+    <string name="result_dialog_title_scratch">Skrabelod</string>
+    <string name="home_bought_for_at">Købt for %1$s - %2$s</string>
+    <string name="label_won_kr">Vundet (kr)</string>
+    <string name="mark_as_lost">Markér som tabt</string>
+    <string name="reset_action">Nulstil</string>
+    <string name="confirm_delete_purchase_title">Slet købet?</string>
+    <string name="confirm_delete_purchase_body">%1$s · %2$s - %3$s\n\nKøbet fjernes helt og tæller ikke længere med i statistikken. Det kan ikke fortrydes.</string>
+
+    <!-- StatsScreen -->
+    <string name="type_label_lotto">Lotto</string>
+    <string name="type_label_lotterier">Lotterier</string>
+    <string name="type_label_skrabelodder">Skrabelodder</string>
+    <string name="net_result_label">NETTORESULTAT</string>
+    <string name="net_result_summary">Retur %1$s · %2$d afgjorte køb</string>
+    <string name="pending_count_summary">%1$d køb afventer resultat</string>
+    <string name="stats_empty_hint">Gør nogle køb op (tast gevinst eller markér som tabt) for at se statistik pr. spil og klub.</string>
+    <string name="stat_by_type">Pr. type</string>
+    <string name="stat_by_game">Pr. spil</string>
+    <string name="stat_by_club">Pr. klub</string>
+    <string name="period_by_year">Pr. år</string>
+    <string name="period_by_month">Pr. måned</string>
+    <string name="bought_and_won_period">Købt og vundet · %1$s</string>
+    <string name="stat_row_summary">%1$d køb · %2$s → %3$s</string>
+    <string name="label_period">Periode</string>
+    <string name="all_years_label">Alle år</string>
+    <string name="select_year_content_desc">Vælg år</string>
+    <string name="chart_no_data">Ingen tal at vise endnu.</string>
+
+    <!-- GuideScreen -->
+    <string name="guide_title">Sådan bruger du appen</string>
+    <string name="guide_intro">Appen holder styr på, hvad du bruger på lotto - og hvad du får igen. Du taster hvert køb ind, og senere hvad du vandt. Så regner appen ud, hvor stor en del af dine penge du har fået tilbage.</string>
+    <string name="guide_types_card_title">De forskellige typer</string>
+    <string name="guide_types_intro">Typerne opfører sig forskelligt, fordi du får resultatet at vide på forskellige tidspunkter.</string>
+    <string name="guide_type_lotto_timing">Resultatet kommer senere</string>
+    <string name="guide_type_lotto_body">Du køber en eller flere rækker, måske en hel kupon, til en trækning, og først bagefter ved du, om du vandt. Derfor får købet status \"Afventer\", indtil du selv taster resultatet ind.</string>
+    <string name="guide_type_lotteri_timing">Betaling og gevinst hænger ikke sammen</string>
+    <string name="guide_type_lotteri_body">Du betaler for et lodnummer - måske hver måned eller hvert kvartal - og beholder nummeret i lang tid. Gevinster dukker op undervejs uden at høre til én bestemt betaling. Derfor registrerer du betalinger og gevinster hver for sig, og der findes ingen \"Afventer\".</string>
+    <string name="guide_type_skrabelod_timing">Resultatet kender du med det samme</string>
+    <string name="guide_type_skrabelod_body">Du skraber loddet på stedet og ved straks, om der var gevinst. Derfor taster du pris og gevinst ind på én gang. Vandt du ingenting, lader du bare gevinstfeltet stå tomt.</string>
+    <string name="guide_howto_card_title">Sådan gør du</string>
+    <string name="guide_step1">Tryk på den runde +-knap nederst for at tilføje et køb.</string>
+    <string name="guide_step2">Udfyld felterne og tryk Gem.</string>
+    <string name="guide_step3">Når lottotrækningen er sket, går du til fanen \"Afventer\", trykker på købet og taster gevinsten ind - eller markerer det som tabt.</string>
+    <string name="guide_step4">Vinder du på et lotteri, går du til fanen \"Lotterier\", trykker på lotteriet og tilføjer gevinsten.</string>
+    <string name="guide_datetime_card_title">Dato og klokkeslæt</string>
+    <string name="guide_datetime_intro">Når du gemmer et køb, skal du udfylde to felter, der ikke betyder det samme.</string>
+    <string name="guide_draw_date_timing">Ikke den dag du købte sedlen</string>
+    <string name="guide_draw_date_body2">Datoen for den trækning, du spiller med til. Det er den, der afgør hvilken måned købet tæller med i - både i listen og i statistikken.</string>
+    <string name="guide_bought_time_timing">Står trykt på din lottoseddel</string>
+    <string name="guide_bought_time_body2">Tidspunktet hvor du købte sedlen. Køber du flere sedler til samme trækning, er klokkeslættet det eneste, der skiller dem ad - så kan du finde den rigtige seddel igen, når du senere skal taste resultatet ind.</string>
+    <string name="guide_clubs_card_title">Klubber</string>
+    <string name="guide_clubs_body">Spiller du sammen med andre i en lottoklub, kan du sætte en klub på hvert køb. Så kan du bagefter se, hvilken klub der giver dig mest tilbage.\n\nSpiller du alene, lader du bare klubfeltet stå tomt.</string>
+    <string name="guide_clubs_note">Vigtigt: skriv kun din egen andel. Køber I for 210 kr sammen, og du lægger 70 kr, skriver du 70 kr - og senere din egen del af gevinsten.</string>
+    <string name="guide_stats_card_title">Statistikken</string>
+    <string name="guide_stats_body1">Retur viser, hvor stor en del af dine penge du har fået tilbage. Køber du for 1.000 kr og vinder 300 kr, er returen 30 %.\n\nNettoresultat er forskellen mellem det, du har købt for, og det, du har vundet.</string>
+    <string name="guide_stats_body2">Øverst kan du vælge år. Vælger du et bestemt år, gælder det for hele siden - både tal, grafer og tabel. Vælger du \"Alle år\", ser du hele din historik, og tabellen nederst viser ét år ad gangen i stedet for måneder.</string>
+    <string name="guide_stats_body3">Kun afgjorte køb tæller med. Et lottokøb, der stadig afventer et resultat, indgår ikke i beregningerne.</string>
+    <string name="guide_backup_card_title">Husk backup</string>
+    <string name="guide_backup_body1">Alle dine data ligger kun på din telefon. Intet sendes nogen steder hen, og der er ingen konto eller sky.\n\nDet betyder også, at dine data forsvinder, hvis du afinstallerer appen eller skifter telefon.</string>
+    <string name="guide_backup_body2">Tag derfor en backup en gang imellem under Indstillinger → Eksportér backup, og gem filen et sikkert sted.</string>
+    <string name="guide_customize_card_title">Tilpas appen</string>
+    <string name="guide_customize_body">Bruger du ikke klubber, lotterier eller skrabelodder, kan du slå dem fra øverst under Indstillinger. Så forsvinder de fra hele appen - men intet bliver slettet, og du kan altid slå dem til igen.\n\nSamme sted kan du tilføje, omdøbe og fjerne dine egne spil, lotterier og klubber.</string>
+    <string name="guide_good_luck">Held og lykke 🍀</string>
+
+    <!-- SettingsScreen -->
+    <string name="common_add">Tilføj</string>
+    <string name="settings_title">Indstillinger</string>
+    <string name="guide_card_subtitle">Kom godt i gang og se forskellen på de forskellige typer</string>
+    <string name="settings_section_features">Funktioner</string>
+    <string name="settings_section_language">Sprog</string>
+    <string name="settings_language_content_desc">Vælg sprog</string>
+    <string name="settings_toggle_clubs_title">Klubber</string>
+    <string name="settings_toggle_clubs_desc">Slå til hvis du spiller sammen med andre i en lottoklub. Er den slået fra, spørger appen ikke om klub.</string>
+    <string name="settings_toggle_lotterier_title">Lotterier</string>
+    <string name="settings_toggle_lotterier_desc">Slå til hvis du køber lodsedler til Klasselotteriet, Varelotteriet eller andre lotterier.</string>
+    <string name="settings_toggle_skrabelodder_title">Skrabelodder</string>
+    <string name="settings_toggle_skrabelodder_desc">Slå til hvis du køber skrabelodder. Her taster du pris og gevinst ind på én gang, da du skraber med det samme.</string>
+    <string name="settings_features_note">Slår du en funktion fra, skjules den i hele appen og tælles ikke med i statistikken. Dine gemte køb slettes ikke - de vises igen, hvis du slår funktionen til.</string>
+    <string name="settings_section_backup">Backup</string>
+    <string name="backup_last_summary">Sidste backup: %1$s</string>
+    <string name="backup_new_purchases">%1$d nye køb siden sidste backup.</string>
+    <string name="backup_up_to_date">Backup er fuldt opdateret.</string>
+    <string name="backup_none_yet">Du har endnu ikke taget en backup.</string>
+    <string name="settings_export_title">Eksportér backup</string>
+    <string name="settings_export_subtitle">%1$d køb gemmes som JSON</string>
+    <string name="settings_import_title">Importér backup</string>
+    <string name="settings_import_subtitle">Indlæs køb fra en JSON-fil</string>
+    <string name="settings_backup_explainer">Backup-filen indeholder alle dine køb i JSON-format. Du kan bruge den til at gendanne dine data, f.eks. efter en geninstallation.</string>
+    <string name="settings_section_data">Data</string>
+    <string name="settings_label_games">DINE LOTTOSPIL</string>
+    <string name="settings_label_lotterier">DINE LOTTERIER</string>
+    <string name="settings_label_skrabelodder">DINE SKRABELODDER</string>
+    <string name="settings_label_clubs">DINE KLUBBER</string>
+    <string name="settings_empty_games">Ingen lottospil endnu.</string>
+    <string name="settings_empty_lotterier">Ingen lotterier endnu.</string>
+    <string name="settings_empty_skrabelodder">Ingen skrabelodder endnu.</string>
+    <string name="settings_empty_clubs">Ingen klubber endnu.</string>
+    <string name="settings_add_game_button">+ Tilføj lottospil</string>
+    <string name="settings_add_lotteri_button">+ Tilføj lotteri</string>
+    <string name="settings_add_skrabelod_button">+ Tilføj skrabelod</string>
+    <string name="settings_add_club_button">+ Tilføj klub</string>
+    <string name="settings_version">Lotto Tracker · version %1$s</string>
+    <string name="settings_analytics_title">Anonym brugsstatistik</string>
+    <string name="settings_analytics_desc">Hjælp med at forbedre appen. Ingen beløb eller navne sendes.</string>
+    <string name="analytics_prompt_title">Hjælp med at forbedre appen?</string>
+    <string name="analytics_prompt_body">Må appen sende anonym brugsstatistik (hvilke skærme der bruges)? Dine køb, gevinster og navne sendes aldrig. Du kan ændre valget under Indstillinger.</string>
+    <string name="analytics_prompt_yes">Ja tak</string>
+    <string name="analytics_prompt_no">Nej tak</string>
+    <string name="settings_privacy_policy">Privatlivspolitik</string>
+    <string name="privacy_policy_title">Privatlivspolitik</string>
+    <string name="privacy_policy_intro">Lotto Tracker er udviklet som en privat statistik-app til dine lottospil, lotterier og skrabelodder.</string>
+    <string name="privacy_policy_heading_no_data">Dine data bliver på din enhed</string>
+    <string name="privacy_policy_point_1">Dine køb, gevinster og alt andet, du taster ind, sendes aldrig til nogen server.</string>
+    <string name="privacy_policy_point_2">Alle data, fx dine køb og gevinster, gemmes udelukkende lokalt på din egen enhed.</string>
+    <string name="privacy_policy_point_3">Appen kræver ikke login eller oprettelse af en konto.</string>
+    <string name="privacy_policy_point_4">Appen indeholder ingen reklamer. Anonym brugsstatistik (Firebase Analytics) bruges kun, hvis du selv siger ja — se nedenfor.</string>
+    <string name="privacy_policy_point_5">Appen beder ikke om adgang til placering, kontakter, kamera, mikrofon eller andre følsomme tilladelser.</string>
+    <string name="privacy_policy_sharing">Dine egne data (køb, gevinster, navne på spil og lotterier) deles ikke med nogen.</string>
+    <string name="privacy_policy_deletion">Hvis du sletter appen, slettes alle lokalt gemte data fra din enhed. Du kan til enhver tid slå brugsstatistik fra under Indstillinger.</string>
+    <string name="privacy_policy_heading_analytics">Anonym brugsstatistik (valgfri)</string>
+    <string name="privacy_policy_analytics_body">Hvis du siger ja, bruger appen Google Firebase Analytics til at se, hvor mange der bruger appen, hvilke skærme der bruges, og om fejl opstår. Der indsamles en tilfældig installations-ID, appversion, enhedstype, Android-version og land. Der indsamles aldrig beløb, gevinster eller navne på spil, lotterier eller klubber, og appen bruger ikke reklame-ID. Du kan sige nej fra start eller slå det fra under Indstillinger. Data behandles af Google (Firebase) efter deres vilkår.</string>
+    <string name="privacy_policy_heading_terms">Vilkår for brug</string>
+    <string name="privacy_policy_terms_body">Appen stilles til rådighed, som den er, uden garanti. Du er selv ansvarlig for de oplysninger, du taster ind, og for at overholde gældende regler for spil, du selv deltager i. Vi fraskriver os ansvar for tab, der opstår som følge af brug af appen.</string>
+    <string name="privacy_policy_heading_contact">Kontakt</string>
+    <string name="privacy_policy_contact_body">Har du spørgsmål til denne privatlivspolitik, kan du oprette en sag (issue) på GitHub-repositoriet:</string>
+    <string name="privacy_policy_contact_url">https://github.com/KS71/LottoStats</string>
+    <string name="privacy_policy_updated">Sidst opdateret: 4. oktober 2026</string>
+    <string name="settings_import_confirm_title">Importér backup?</string>
+    <string name="settings_import_confirm_body">Dette sletter alle nuværende køb (%1$d stk.) og erstatter dem med data fra backup-filen.\n\nDenne handling kan ikke fortrydes.</string>
+    <string name="settings_import_confirm_action">Importér</string>
+    <string name="toast_backup_saved">Backup gemt ✓</string>
+    <string name="toast_read_file_failed">Kunne ikke læse filen</string>
+    <string name="toast_import_success">%1$d køb importeret ✓</string>
+    <string name="toast_import_error">Fejl: %1$s</string>
+    <string name="settings_edit_game_title">Rediger lottospil</string>
+    <string name="settings_edit_lotteri_title">Rediger lotteri</string>
+    <string name="settings_edit_skrabelod_title">Rediger skrabelod</string>
+    <string name="settings_edit_club_title">Rediger klub</string>
+    <string name="settings_edit_name_note">Navnet opdateres på alle eksisterende køb.</string>
+    <string name="settings_add_game_title">Tilføj lottospil</string>
+    <string name="settings_add_lotteri_title">Tilføj lotteri</string>
+    <string name="settings_add_skrabelod_title">Tilføj skrabelod</string>
+    <string name="settings_add_club_title">Tilføj klub</string>
+    <string name="settings_delete_label_game">lottospillet</string>
+    <string name="settings_delete_label_lotteri">lotteriet</string>
+    <string name="settings_delete_label_skrabelod">skrabeloddet</string>
+    <string name="settings_delete_label_club">klubben</string>
+    <string name="settings_remove_title">Fjern %1$s?</string>
+    <string name="settings_remove_body">%1$s fjernes fra listen og kan ikke længere vælges når du tilføjer et køb.\n\nDine eksisterende køb på %2$s bliver bevaret og tæller stadig med i statistikken. Du kan tilføje navnet igen når som helst.</string>
+    <string name="settings_remove_action">Fjern</string>
+    <string name="settings_edit_content_desc">Rediger</string>
+    <string name="settings_remove_content_desc">Fjern</string>
 </resources>

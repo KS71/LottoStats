@@ -46,13 +46,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.os.LocaleListCompat
+import dk.lottotracker.R
 import dk.lottotracker.ui.PurchaseViewModel
 import kotlinx.coroutines.launch
 
@@ -61,7 +65,8 @@ import kotlinx.coroutines.launch
 fun SettingsScreen(
     viewModel: PurchaseViewModel,
     onBack: () -> Unit,
-    onOpenGuide: () -> Unit = {}
+    onOpenGuide: () -> Unit = {},
+    onOpenPrivacyPolicy: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -96,7 +101,7 @@ fun SettingsScreen(
             val json = viewModel.exportAsJson()
             context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) }
             viewModel.markBackupTaken(purchases.size)
-            Toast.makeText(context, "Backup gemt ✓", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_backup_saved), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -110,16 +115,16 @@ fun SettingsScreen(
             pendingJson = json
             showImportConfirm = true
         } else {
-            Toast.makeText(context, "Kunne ikke læse filen", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_read_file_failed), Toast.LENGTH_SHORT).show()
         }
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text("Indstillinger", fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.settings_title), fontWeight = FontWeight.Bold) },
             navigationIcon = {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Tilbage")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                 }
             },
             colors = TopAppBarDefaults.topAppBarColors(
@@ -159,21 +164,51 @@ fun SettingsScreen(
                     Spacer(Modifier.width(16.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "Sådan bruger du appen",
+                            stringResource(R.string.guide_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            "Kom godt i gang og se forskellen på de forskellige typer",
+                            stringResource(R.string.guide_card_subtitle),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
                 }
             }
 
+            // Sektion: Sprog
+            Text(
+                stringResource(R.string.settings_section_language),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+
+            LanguageSelector()
+
+            // Sektion: Anonym brugsstatistik (valgfri, fra som standard)
+            var analyticsOn by remember { mutableStateOf(dk.lottotracker.Analytics.isEnabled(context)) }
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            ) {
+                ToggleRow(
+                    title = stringResource(R.string.settings_analytics_title),
+                    description = stringResource(R.string.settings_analytics_desc),
+                    checked = analyticsOn,
+                    onCheckedChange = {
+                        analyticsOn = it
+                        dk.lottotracker.Analytics.setEnabled(context, it)
+                    }
+                )
+            }
+
             // Sektion: Funktioner
             Text(
-                "Funktioner",
+                stringResource(R.string.settings_section_features),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary,
@@ -188,9 +223,8 @@ fun SettingsScreen(
             ) {
                 Column(Modifier.padding(vertical = 4.dp)) {
                     ToggleRow(
-                        title = "Klubber",
-                        description = "Slå til hvis du spiller sammen med andre i en lottoklub. " +
-                            "Er den slået fra, spørger appen ikke om klub.",
+                        title = stringResource(R.string.settings_toggle_clubs_title),
+                        description = stringResource(R.string.settings_toggle_clubs_desc),
                         checked = clubsEnabled,
                         onCheckedChange = { viewModel.setClubsEnabled(it) }
                     )
@@ -199,9 +233,8 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.outlineVariant
                     )
                     ToggleRow(
-                        title = "Lotterier",
-                        description = "Slå til hvis du køber lodsedler til Klasselotteriet, " +
-                            "Varelotteriet eller andre lotterier.",
+                        title = stringResource(R.string.settings_toggle_lotterier_title),
+                        description = stringResource(R.string.settings_toggle_lotterier_desc),
                         checked = lotterierEnabled,
                         onCheckedChange = { viewModel.setLotterierEnabled(it) }
                     )
@@ -210,9 +243,8 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.outlineVariant
                     )
                     ToggleRow(
-                        title = "Skrabelodder",
-                        description = "Slå til hvis du køber skrabelodder. Her taster du pris " +
-                            "og gevinst ind på én gang, da du skraber med det samme.",
+                        title = stringResource(R.string.settings_toggle_skrabelodder_title),
+                        description = stringResource(R.string.settings_toggle_skrabelodder_desc),
                         checked = skrabelodderEnabled,
                         onCheckedChange = { viewModel.setSkrabelodderEnabled(it) }
                     )
@@ -220,15 +252,14 @@ fun SettingsScreen(
             }
 
             Text(
-                "Slår du en funktion fra, skjules den i hele appen og tælles ikke med i statistikken. " +
-                    "Dine gemte køb slettes ikke — de vises igen, hvis du slår funktionen til.",
+                stringResource(R.string.settings_features_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             // Sektion: Backup
             Text(
-                "Backup",
+                stringResource(R.string.settings_section_backup),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary,
@@ -238,14 +269,14 @@ fun SettingsScreen(
             if (lastBackupTime > 0L) {
                 val newPurchases = (purchases.size - lastBackupCount).coerceAtLeast(0)
                 Text(
-                    text = "Sidste backup: ${dk.lottotracker.ui.formatDateTime(lastBackupTime)}\n" +
-                           if (newPurchases > 0) "$newPurchases nye køb siden sidste backup." else "Backup er fuldt opdateret.",
+                    text = stringResource(R.string.backup_last_summary, dk.lottotracker.ui.formatDateTime(lastBackupTime)) + "\n" +
+                           if (newPurchases > 0) stringResource(R.string.backup_new_purchases, newPurchases) else stringResource(R.string.backup_up_to_date),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
                 Text(
-                    text = "Du har endnu ikke taget en backup.",
+                    text = stringResource(R.string.backup_none_yet),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -279,12 +310,12 @@ fun SettingsScreen(
                     Spacer(Modifier.width(16.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "Eksportér backup",
+                            stringResource(R.string.settings_export_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            "${purchases.size} køb gemmes som JSON",
+                            stringResource(R.string.settings_export_subtitle, purchases.size),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -317,12 +348,12 @@ fun SettingsScreen(
                     Spacer(Modifier.width(16.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "Importér backup",
+                            stringResource(R.string.settings_import_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            "Indlæs køb fra en JSON-fil",
+                            stringResource(R.string.settings_import_subtitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -333,16 +364,14 @@ fun SettingsScreen(
             Spacer(Modifier.height(4.dp))
 
             Text(
-                "Backup-filen indeholder alle dine køb i JSON-format. " +
-                    "Du kan bruge den til at gendanne dine data, " +
-                    "f.eks. efter en geninstallation.",
+                stringResource(R.string.settings_backup_explainer),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             // Sektion: Administrer Spil & Klubber
             Text(
-                "Data",
+                stringResource(R.string.settings_section_data),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary,
@@ -356,8 +385,8 @@ fun SettingsScreen(
                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
                 Column(Modifier.padding(vertical = 12.dp)) {
-                    SectionLabel("DINE LOTTOSPIL", isFirst = true)
-                    if (availableGames.isEmpty()) EmptyHint("Ingen lottospil endnu.")
+                    SectionLabel(stringResource(R.string.settings_label_games), isFirst = true)
+                    if (availableGames.isEmpty()) EmptyHint(stringResource(R.string.settings_empty_games))
                     availableGames.forEach { game ->
                         NameRow(
                             name = game,
@@ -366,12 +395,12 @@ fun SettingsScreen(
                         )
                     }
                     TextButton(onClick = { addItemType = "game"; addItemName = "" }, modifier = Modifier.padding(horizontal = 12.dp)) {
-                        Text("+ Tilføj lottospil")
+                        Text(stringResource(R.string.settings_add_game_button))
                     }
 
                     if (lotterierEnabled) {
-                        SectionLabel("DINE LOTTERIER")
-                        if (availableLotterier.isEmpty()) EmptyHint("Ingen lotterier endnu.")
+                        SectionLabel(stringResource(R.string.settings_label_lotterier))
+                        if (availableLotterier.isEmpty()) EmptyHint(stringResource(R.string.settings_empty_lotterier))
                         availableLotterier.forEach { lotteri ->
                             NameRow(
                                 name = lotteri,
@@ -380,13 +409,13 @@ fun SettingsScreen(
                             )
                         }
                         TextButton(onClick = { addItemType = "lotteri"; addItemName = "" }, modifier = Modifier.padding(horizontal = 12.dp)) {
-                            Text("+ Tilføj lotteri")
+                            Text(stringResource(R.string.settings_add_lotteri_button))
                         }
                     }
 
                     if (skrabelodderEnabled) {
-                        SectionLabel("DINE SKRABELODDER")
-                        if (availableSkrabelodder.isEmpty()) EmptyHint("Ingen skrabelodder endnu.")
+                        SectionLabel(stringResource(R.string.settings_label_skrabelodder))
+                        if (availableSkrabelodder.isEmpty()) EmptyHint(stringResource(R.string.settings_empty_skrabelodder))
                         availableSkrabelodder.forEach { skrabelod ->
                             NameRow(
                                 name = skrabelod,
@@ -395,13 +424,13 @@ fun SettingsScreen(
                             )
                         }
                         TextButton(onClick = { addItemType = "skrabelod"; addItemName = "" }, modifier = Modifier.padding(horizontal = 12.dp)) {
-                            Text("+ Tilføj skrabelod")
+                            Text(stringResource(R.string.settings_add_skrabelod_button))
                         }
                     }
 
                     if (clubsEnabled) {
-                        SectionLabel("DINE KLUBBER")
-                        if (availableClubs.isEmpty()) EmptyHint("Ingen klubber endnu.")
+                        SectionLabel(stringResource(R.string.settings_label_clubs))
+                        if (availableClubs.isEmpty()) EmptyHint(stringResource(R.string.settings_empty_clubs))
                         availableClubs.forEach { club ->
                             NameRow(
                                 name = club,
@@ -410,15 +439,23 @@ fun SettingsScreen(
                             )
                         }
                         TextButton(onClick = { addItemType = "club"; addItemName = "" }, modifier = Modifier.padding(horizontal = 12.dp)) {
-                            Text("+ Tilføj klub")
+                            Text(stringResource(R.string.settings_add_club_button))
                         }
                     }
                 }
             }
 
+            // Privatlivspolitik — skal kunne tilgås fra appen, ikke kun Play Store-listen
+            TextButton(
+                onClick = onOpenPrivacyPolicy,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.settings_privacy_policy))
+            }
+
             // Appens version — så du kan se hvilken udgave du har installeret
             Text(
-                "Lotto · version ${dk.lottotracker.BuildConfig.VERSION_NAME}",
+                stringResource(R.string.settings_version, dk.lottotracker.BuildConfig.VERSION_NAME),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -436,13 +473,9 @@ fun SettingsScreen(
                 showImportConfirm = false
                 pendingJson = null
             },
-            title = { Text("Importér backup?") },
+            title = { Text(stringResource(R.string.settings_import_confirm_title)) },
             text = {
-                Text(
-                    "Dette sletter alle nuværende køb (${purchases.size} stk.) " +
-                        "og erstatter dem med data fra backup-filen.\n\n" +
-                        "Denne handling kan ikke fortrydes."
-                )
+                Text(stringResource(R.string.settings_import_confirm_body, purchases.size))
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -453,18 +486,18 @@ fun SettingsScreen(
                     result.onSuccess { count ->
                         Toast.makeText(
                             context,
-                            "$count køb importeret ✓",
+                            context.getString(R.string.toast_import_success, count),
                             Toast.LENGTH_SHORT
                         ).show()
                     }.onFailure { e ->
                         Toast.makeText(
                             context,
-                            "Fejl: ${e.message}",
+                            context.getString(R.string.toast_import_error, e.message),
                             Toast.LENGTH_LONG
                         ).show()
                     }
                 }) {
-                    Text("Importér", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.settings_import_confirm_action), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
@@ -472,7 +505,7 @@ fun SettingsScreen(
                     showImportConfirm = false
                     pendingJson = null
                 }) {
-                    Text("Annuller")
+                    Text(stringResource(R.string.common_cancel))
                 }
             }
         )
@@ -484,17 +517,19 @@ fun SettingsScreen(
             onDismissRequest = { editItem = null },
             title = {
                 Text(
-                    when (editItem!!.first) {
-                        "game" -> "Rediger lottospil"
-                        "lotteri" -> "Rediger lotteri"
-                        "skrabelod" -> "Rediger skrabelod"
-                        else -> "Rediger klub"
-                    }
+                    stringResource(
+                        when (editItem!!.first) {
+                            "game" -> R.string.settings_edit_game_title
+                            "lotteri" -> R.string.settings_edit_lotteri_title
+                            "skrabelod" -> R.string.settings_edit_skrabelod_title
+                            else -> R.string.settings_edit_club_title
+                        }
+                    )
                 )
             },
             text = {
                 Column {
-                    Text("Navnet opdateres på alle eksisterende køb.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 12.dp))
+                    Text(stringResource(R.string.settings_edit_name_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 12.dp))
                     OutlinedTextField(
                         value = newItemName,
                         onValueChange = { newItemName = it },
@@ -513,10 +548,10 @@ fun SettingsScreen(
                         else -> viewModel.renameClub(oldName, newItemName)
                     }
                     editItem = null
-                }) { Text("Gem") }
+                }) { Text(stringResource(R.string.common_save)) }
             },
             dismissButton = {
-                TextButton(onClick = { editItem = null }) { Text("Annuller") }
+                TextButton(onClick = { editItem = null }) { Text(stringResource(R.string.common_cancel)) }
             }
         )
     }
@@ -527,12 +562,14 @@ fun SettingsScreen(
             onDismissRequest = { addItemType = null },
             title = {
                 Text(
-                    when (addItemType) {
-                        "game" -> "Tilføj lottospil"
-                        "lotteri" -> "Tilføj lotteri"
-                        "skrabelod" -> "Tilføj skrabelod"
-                        else -> "Tilføj klub"
-                    }
+                    stringResource(
+                        when (addItemType) {
+                            "game" -> R.string.settings_add_game_title
+                            "lotteri" -> R.string.settings_add_lotteri_title
+                            "skrabelod" -> R.string.settings_add_skrabelod_title
+                            else -> R.string.settings_add_club_title
+                        }
+                    )
                 )
             },
             text = {
@@ -552,31 +589,29 @@ fun SettingsScreen(
                         else -> viewModel.addCustomClub(addItemName)
                     }
                     addItemType = null
-                }) { Text("Tilføj") }
+                }) { Text(stringResource(R.string.common_add)) }
             },
             dismissButton = {
-                TextButton(onClick = { addItemType = null }) { Text("Annuller") }
+                TextButton(onClick = { addItemType = null }) { Text(stringResource(R.string.common_cancel)) }
             }
         )
     }
 
     // Bekræftelse før sletning — køb med navnet bevares, så det er ikke destruktivt
     deleteItem?.let { (type, name) ->
-        val label = when (type) {
-            "game" -> "lottospillet"
-            "lotteri" -> "lotteriet"
-            "skrabelod" -> "skrabeloddet"
-            else -> "klubben"
-        }
+        val label = stringResource(
+            when (type) {
+                "game" -> R.string.settings_delete_label_game
+                "lotteri" -> R.string.settings_delete_label_lotteri
+                "skrabelod" -> R.string.settings_delete_label_skrabelod
+                else -> R.string.settings_delete_label_club
+            }
+        )
         AlertDialog(
             onDismissRequest = { deleteItem = null },
-            title = { Text("Fjern $name?") },
+            title = { Text(stringResource(R.string.settings_remove_title, name)) },
             text = {
-                Text(
-                    "$name fjernes fra listen og kan ikke længere vælges når du tilføjer et køb.\n\n" +
-                        "Dine eksisterende køb på $label bliver bevaret og tæller stadig med i statistikken. " +
-                        "Du kan tilføje navnet igen når som helst."
-                )
+                Text(stringResource(R.string.settings_remove_body, name, label))
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -587,11 +622,62 @@ fun SettingsScreen(
                         else -> viewModel.deleteClub(name)
                     }
                     deleteItem = null
-                }) { Text("Fjern", color = MaterialTheme.colorScheme.error) }
+                }) { Text(stringResource(R.string.settings_remove_action), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { deleteItem = null }) { Text("Annuller") }
+                TextButton(onClick = { deleteItem = null }) { Text(stringResource(R.string.common_cancel)) }
             }
+        )
+    }
+}
+
+/** To-valgs sprogvælger (Dansk/English) der skifter appens sprog med det samme. */
+@Composable
+private fun LanguageSelector() {
+    val currentTag = AppCompatDelegate.getApplicationLocales().get(0)?.language
+    val selected = if (currentTag == "en") "en" else "da"
+
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 4.dp)
+    ) {
+        LanguageOption(
+            label = "Dansk",
+            selected = selected == "da",
+            onClick = { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("da")) },
+            modifier = Modifier.weight(1f)
+        )
+        LanguageOption(
+            label = "English",
+            selected = selected == "en",
+            onClick = { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("en")) },
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+@Composable
+private fun LanguageOption(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    androidx.compose.material3.Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+        contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+        ),
+        modifier = modifier
+    ) {
+        Text(
+            label,
+            textAlign = TextAlign.Center,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 12.dp)
         )
     }
 }
@@ -637,10 +723,10 @@ private fun NameRow(name: String, onEdit: () -> Unit, onDelete: () -> Unit) {
             style = MaterialTheme.typography.bodyMedium
         )
         IconButton(onClick = onEdit) {
-            Icon(Icons.Filled.Edit, "Rediger", Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Icons.Filled.Edit, stringResource(R.string.settings_edit_content_desc), Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         IconButton(onClick = onDelete) {
-            Icon(Icons.Filled.Delete, "Fjern", Modifier.size(20.dp), tint = MaterialTheme.colorScheme.error)
+            Icon(Icons.Filled.Delete, stringResource(R.string.settings_remove_content_desc), Modifier.size(20.dp), tint = MaterialTheme.colorScheme.error)
         }
     }
 }

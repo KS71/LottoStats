@@ -42,10 +42,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dk.lottotracker.R
 import dk.lottotracker.data.Purchase
 import dk.lottotracker.ui.CATEGORY_LOTTERI
 import dk.lottotracker.ui.CATEGORY_LOTTO
@@ -79,6 +81,7 @@ fun HomeScreen(
     var selected by remember { mutableStateOf<Purchase?>(null) }
     var editing by remember { mutableStateOf<Purchase?>(null) }
     var confirmDelete by remember { mutableStateOf<Purchase?>(null) }
+    var addWinFor by remember { mutableStateOf<String?>(null) }
     // Den nuværende måned er åben fra start; resten foldes ud ved tryk.
     var expandedMonths by remember { mutableStateOf(setOf(YearMonth.now())) }
 
@@ -120,7 +123,7 @@ fun HomeScreen(
             IconButton(onClick = onSettings) {
                 Icon(
                     Icons.Filled.Settings,
-                    contentDescription = "Indstillinger",
+                    contentDescription = stringResource(R.string.content_desc_settings),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -133,20 +136,20 @@ fun HomeScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Chip(
-                text = "Alle (${alle.size})",
+                text = stringResource(R.string.home_tab_all, alle.size),
                 selected = tab == HomeTab.ALLE,
                 onClick = { selectedTab = HomeTab.ALLE },
                 modifier = Modifier.weight(1f)
             )
             Chip(
-                text = "Afventer ($pendingCount)",
+                text = stringResource(R.string.home_tab_pending, pendingCount),
                 selected = tab == HomeTab.AFVENTER,
                 onClick = { selectedTab = HomeTab.AFVENTER },
                 modifier = Modifier.weight(1f)
             )
             if (lotterierEnabled) {
                 Chip(
-                    text = "Lotterier (${lotteriPurchases.map { it.game }.distinct().size})",
+                    text = stringResource(R.string.home_tab_lotteries, lotteriPurchases.map { it.game }.distinct().size),
                     selected = tab == HomeTab.LOTTERIER,
                     onClick = { selectedTab = HomeTab.LOTTERIER },
                     modifier = Modifier.weight(1f)
@@ -162,8 +165,8 @@ fun HomeScreen(
         } else if (visible.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(
-                    if (alle.isEmpty()) "Ingen køb endnu.\nTryk på + for at tilføje dit første."
-                    else "Ingen køb der afventer resultat.",
+                    if (alle.isEmpty()) stringResource(R.string.home_empty_all)
+                    else stringResource(R.string.home_empty_pending),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -230,6 +233,10 @@ fun HomeScreen(
                 onDelete = {
                     selected = null
                     confirmDelete = purchase
+                },
+                onRegisterWin = {
+                    selected = null
+                    addWinFor = purchase.game
                 }
             )
         } else {
@@ -252,6 +259,17 @@ fun HomeScreen(
         }
     }
 
+    addWinFor?.let { lotteri ->
+        AddWinDialog(
+            lotteri = lotteri,
+            onDismiss = { addWinFor = null },
+            onSave = { amount, timestamp ->
+                viewModel.addLotteryWin(lotteri, amount, timestamp)
+                addWinFor = null
+            }
+        )
+    }
+
     editing?.let { purchase ->
         EditPurchaseDialog(
             purchase = purchase,
@@ -268,22 +286,25 @@ fun HomeScreen(
     confirmDelete?.let { purchase ->
         AlertDialog(
             onDismissRequest = { confirmDelete = null },
-            title = { Text("Slet købet?") },
+            title = { Text(stringResource(R.string.confirm_delete_purchase_title)) },
             text = {
                 Text(
-                    "${purchase.game} · ${money(purchase.price)} — ${formatDateTime(purchase.timestamp)}\n\n" +
-                        "Købet fjernes helt og tæller ikke længere med i statistikken. " +
-                        "Det kan ikke fortrydes."
+                    stringResource(
+                        R.string.confirm_delete_purchase_body,
+                        purchase.game,
+                        money(purchase.price),
+                        formatDateTime(purchase.timestamp)
+                    )
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.delete(purchase)
                     confirmDelete = null
-                }) { Text("Slet", color = MaterialTheme.colorScheme.error) }
+                }) { Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDelete = null }) { Text("Annuller") }
+                TextButton(onClick = { confirmDelete = null }) { Text(stringResource(R.string.common_cancel)) }
             }
         )
     }
@@ -300,9 +321,10 @@ private fun MonthHeader(
     val bought = purchases.sumOf { it.price }
     val won = purchases.sumOf { it.won ?: 0.0 }
     val net = won - bought
-    val monthName = remember(month) {
-        month.month.getDisplayName(TextStyle.FULL, Locale("da", "DK"))
-            .replaceFirstChar { it.titlecase(Locale("da", "DK")) } + " " + month.year
+    val displayLocale = Locale.getDefault()
+    val monthName = remember(month, displayLocale) {
+        month.month.getDisplayName(TextStyle.FULL, displayLocale)
+            .replaceFirstChar { it.titlecase(displayLocale) } + " " + month.year
     }
 
     Card(
@@ -329,7 +351,7 @@ private fun MonthHeader(
             Column(modifier = Modifier.weight(1f)) {
                 Text(monthName, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "${purchases.size} køb · Købt ${money(bought)} → Vundet ${money(won)}",
+                    stringResource(R.string.home_month_summary, purchases.size, money(bought), money(won)),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = 2.dp)
                 )
@@ -343,7 +365,7 @@ private fun MonthHeader(
             )
             Icon(
                 if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                contentDescription = if (expanded) "Skjul måneden" else "Vis måneden",
+                contentDescription = stringResource(if (expanded) R.string.home_hide_month else R.string.home_show_month),
                 modifier = Modifier.padding(start = 4.dp)
             )
         }
@@ -378,7 +400,7 @@ private fun LotterierTab(
     if (stats.isEmpty()) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text(
-                "Ingen lotterier endnu.\nTryk på + og vælg \"Lotteri\" for at tilføje en betaling.",
+                stringResource(R.string.home_empty_lotterier),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -419,13 +441,13 @@ private fun LotteriCard(stat: LotteriStat, onClick: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(stat.name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Købt ${money(stat.bought)} · Vundet ${money(stat.won)}",
+                    stringResource(R.string.stat_bought_won, money(stat.bought), money(stat.won)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 3.dp)
                 )
                 Text(
-                    "Tryk for detaljer",
+                    stringResource(R.string.tap_for_details),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(top = 2.dp)
@@ -501,7 +523,7 @@ private fun PurchaseCard(purchase: Purchase, showClub: Boolean, onClick: () -> U
                 // på ældre køb der rent faktisk har ét — ellers ville hver række sige "Alene".
                 if (purchase.category == CATEGORY_LOTTO && (showClub || purchase.club.isNotBlank())) {
                     Text(
-                        purchase.clubLabel(),
+                        purchase.clubLabel(stringResource(R.string.solo_club_label)),
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (purchase.club.isBlank()) MaterialTheme.colorScheme.onSurfaceVariant
                         else MaterialTheme.colorScheme.onSurface,
@@ -526,7 +548,7 @@ private fun ResultBadge(purchase: Purchase) {
         purchase.category == CATEGORY_LOTTERI && purchase.price > 0.0 && (purchase.won ?: 0.0) == 0.0
     if (isLotteriPayment) {
         Text(
-            text = "Betaling",
+            text = stringResource(R.string.entry_payment),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = FontWeight.SemiBold,
             style = MaterialTheme.typography.bodyMedium
@@ -540,7 +562,7 @@ private fun ResultBadge(purchase: Purchase) {
         else -> WinGreen
     }
     Text(
-        text = purchase.resultLabel(),
+        text = purchase.resultLabel(stringResource(R.string.result_pending), stringResource(R.string.result_lost)),
         color = color,
         fontWeight = FontWeight.Bold,
         style = MaterialTheme.typography.titleMedium
@@ -569,19 +591,19 @@ private fun ResultDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (isLotto) "Resultat" else "Skrabelod") },
+        title = { Text(stringResource(if (isLotto) R.string.result_dialog_title_lotto else R.string.result_dialog_title_scratch)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(if (isLotto) "${purchase.game} · ${purchase.clubLabel()}" else purchase.game)
+                Text(if (isLotto) "${purchase.game} · ${purchase.clubLabel(stringResource(R.string.solo_club_label))}" else purchase.game)
                 Text(
-                    "Købt for ${money(purchase.price)} — ${formatDateTime(purchase.timestamp)}",
+                    stringResource(R.string.home_bought_for_at, money(purchase.price), formatDateTime(purchase.timestamp)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 OutlinedTextField(
                     value = wonText,
                     onValueChange = { wonText = it },
-                    label = { Text("Vundet (kr)") },
+                    label = { Text(stringResource(R.string.label_won_kr)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth()
@@ -592,19 +614,19 @@ private fun ResultDialog(
                 ) {
                     AssistChip(
                         onClick = { onSave(0.0) },
-                        label = { Text("Markér som tabt") }
+                        label = { Text(stringResource(R.string.mark_as_lost)) }
                     )
                     // Kun lotto kan sættes tilbage til "afventer" — et skrabelod er
                     // altid afgjort i samme øjeblik det er købt.
                     if (isLotto && purchase.isResolved) {
                         AssistChip(
                             onClick = { onSave(null) },
-                            label = { Text("Nulstil") }
+                            label = { Text(stringResource(R.string.reset_action)) }
                         )
                     }
                     AssistChip(
                         onClick = onEdit,
-                        label = { Text("Rediger køb") }
+                        label = { Text(stringResource(R.string.edit_purchase_title)) }
                     )
                 }
             }
@@ -613,12 +635,12 @@ private fun ResultDialog(
             TextButton(
                 onClick = { onSave(parsedWon ?: 0.0) },
                 enabled = wonText.isBlank() || parsedWon != null
-            ) { Text("Gem") }
+            ) { Text(stringResource(R.string.common_save)) }
         },
         dismissButton = {
             Row {
-                TextButton(onClick = onDelete) { Text("Slet") }
-                TextButton(onClick = onDismiss) { Text("Annuller") }
+                TextButton(onClick = onDelete) { Text(stringResource(R.string.common_delete)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
             }
         }
     )

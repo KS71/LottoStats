@@ -1,0 +1,241 @@
+<resources>
+    <string name="app_name">Lotto Tracker</string>
+
+    <!-- MainActivity / bottom nav -->
+    <string name="nav_kob">Purchases</string>
+    <string name="nav_statistik">Stats</string>
+    <string name="nav_nyt_kob">New purchase</string>
+
+    <!-- Common -->
+    <string name="common_cancel">Cancel</string>
+    <string name="common_save">Save</string>
+    <string name="common_delete">Delete</string>
+    <string name="common_back">Back</string>
+    <string name="label_price_kr">Price (kr)</string>
+    <string name="label_prize_kr">Prize (kr)</string>
+    <string name="label_draw_date">Draw date</string>
+    <string name="label_bought_time">Bought at</string>
+    <string name="label_date">Date</string>
+    <string name="label_game">Game</string>
+    <string name="label_type">Type</string>
+    <string name="label_lotteri">Lottery</string>
+    <string name="club_optional">Club (optional)</string>
+
+    <!-- Category display names (internal keys "Lotto"/"Lotteri"/"Skrabelod" are unchanged) -->
+    <string name="category_lotto">Lotto</string>
+    <string name="category_lotteri">Lottery</string>
+    <string name="category_skrabelod">Scratch card</string>
+
+    <string name="solo_club_label">Solo</string>
+    <string name="result_pending">Pending</string>
+    <string name="result_lost">Lost</string>
+
+    <!-- Price/prize placeholders -->
+    <string name="club_placeholder_edit">Empty = %1$s</string>
+    <string name="club_placeholder_add">Playing solo? Leave this field empty</string>
+    <string name="prize_placeholder_scratch">No prize? Leave this field empty</string>
+
+    <!-- Pickers / lotteri dialogs -->
+    <string name="lotteri_add_win_title">Add prize</string>
+    <string name="lotteri_when_won">When did you win?</string>
+    <string name="lotteri_register_win_shortcut">Register a prize for this lottery</string>
+    <string name="lotteri_edit_payment_title">Edit payment</string>
+    <string name="lotteri_edit_win_title">Edit prize</string>
+
+    <!-- LotteriDetailScreen -->
+    <string name="stat_bought">Bought</string>
+    <string name="stat_won">Won</string>
+    <string name="stat_return">Return</string>
+    <string name="lotteri_empty_entries">No payments or prizes yet.</string>
+    <string name="entry_payment">Payment</string>
+    <string name="entry_win">Prize</string>
+
+    <!-- EditPurchaseDialog -->
+    <string name="edit_purchase_title">Edit purchase</string>
+    <string name="edit_scratch_title">Edit scratch card</string>
+
+    <!-- AddPurchaseScreen -->
+    <string name="add_purchase_title">New purchase</string>
+    <string name="add_scratch_title">New scratch card</string>
+    <string name="add_lotteri_title">New lottery payment</string>
+    <string name="no_games_hint">You have no lotto games. Add one under Settings → Your lotto games.</string>
+    <string name="no_scratch_hint">You have no scratch cards. Add one under Settings → Your scratch cards.</string>
+    <string name="no_lotteri_hint">You have no lotteries. Add one under Settings → Your lotteries.</string>
+    <string name="lotteri_payment_note">A lottery payment is saved immediately - there is nothing \"pending\". Prizes are entered later under the \"Lotteries\" tab.</string>
+    <string name="help_time_content_desc">What should I pick here?</string>
+    <string name="save_purchase">Save purchase</string>
+    <string name="save_scratch">Save scratch card</string>
+    <string name="save_payment">Save payment</string>
+    <string name="time_help_title">Date and time</string>
+    <string name="time_help_intro">The two fields don\'t mean the same thing:</string>
+    <string name="time_help_draw_date_body">The date of the draw you\'re playing for - not the day you bought the ticket. The draw date decides which month the purchase counts towards.</string>
+    <string name="time_help_bought_time_body">The time printed on your lotto ticket, i.e. when you bought it. If you buy several tickets for the same draw, the time is the only thing telling them apart - so you can find the right ticket again when you later enter the result.</string>
+    <string name="time_help_understood">Got it</string>
+
+    <!-- HomeScreen -->
+    <string name="content_desc_settings">Settings</string>
+    <string name="home_tab_all">All (%1$d)</string>
+    <string name="home_tab_pending">Pending (%1$d)</string>
+    <string name="home_tab_lotteries">Lotteries (%1$d)</string>
+    <string name="home_empty_all">No purchases yet.\nTap + to add your first one.</string>
+    <string name="home_empty_pending">No purchases awaiting a result.</string>
+    <string name="home_month_summary">%1$d purchases · Bought %2$s → Won %3$s</string>
+    <string name="home_hide_month">Hide the month</string>
+    <string name="home_show_month">Show the month</string>
+    <string name="home_empty_lotterier">No lotteries yet.\nTap + and choose \"Lottery\" to add a payment.</string>
+    <string name="stat_bought_won">Bought %1$s · Won %2$s</string>
+    <string name="tap_for_details">Tap for details</string>
+    <string name="result_dialog_title_lotto">Result</string>
+    <string name="result_dialog_title_scratch">Scratch card</string>
+    <string name="home_bought_for_at">Bought for %1$s - %2$s</string>
+    <string name="label_won_kr">Won (kr)</string>
+    <string name="mark_as_lost">Mark as lost</string>
+    <string name="reset_action">Reset</string>
+    <string name="confirm_delete_purchase_title">Delete the purchase?</string>
+    <string name="confirm_delete_purchase_body">%1$s · %2$s - %3$s\n\nThe purchase is removed completely and no longer counts in the statistics. This cannot be undone.</string>
+
+    <!-- StatsScreen -->
+    <string name="type_label_lotto">Lotto</string>
+    <string name="type_label_lotterier">Lotteries</string>
+    <string name="type_label_skrabelodder">Scratch cards</string>
+    <string name="net_result_label">NET RESULT</string>
+    <string name="net_result_summary">Return %1$s · %2$d settled purchases</string>
+    <string name="pending_count_summary">%1$d purchases awaiting a result</string>
+    <string name="stats_empty_hint">Settle some purchases (enter a prize or mark as lost) to see stats per game and club.</string>
+    <string name="stat_by_type">By type</string>
+    <string name="stat_by_game">By game</string>
+    <string name="stat_by_club">By club</string>
+    <string name="period_by_year">By year</string>
+    <string name="period_by_month">By month</string>
+    <string name="bought_and_won_period">Bought and won · %1$s</string>
+    <string name="stat_row_summary">%1$d purchases · %2$s → %3$s</string>
+    <string name="label_period">Period</string>
+    <string name="all_years_label">All years</string>
+    <string name="select_year_content_desc">Select year</string>
+    <string name="chart_no_data">No numbers to show yet.</string>
+
+    <!-- GuideScreen -->
+    <string name="guide_title">How to use the app</string>
+    <string name="guide_intro">The app keeps track of what you spend on lotto - and what you get back. You enter each purchase, and later what you won. The app then works out how big a share of your money you\'ve gotten back.</string>
+    <string name="guide_types_card_title">The different types</string>
+    <string name="guide_types_intro">The types behave differently because you learn the result at different points in time.</string>
+    <string name="guide_type_lotto_timing">The result comes later</string>
+    <string name="guide_type_lotto_body">You buy one or more lines, maybe a whole coupon, for a draw, and only afterwards do you know if you won. That\'s why the purchase gets the status \"Pending\" until you enter the result yourself.</string>
+    <string name="guide_type_lotteri_timing">Payment and prize aren\'t linked</string>
+    <string name="guide_type_lotteri_body">You pay for a ticket number - maybe every month or every quarter - and keep the number for a long time. Prizes turn up along the way without belonging to any one payment. That\'s why you register payments and prizes separately, and there is no \"Pending\".</string>
+    <string name="guide_type_skrabelod_timing">You know the result right away</string>
+    <string name="guide_type_skrabelod_body">You scratch the card on the spot and immediately know if there was a prize. That\'s why you enter the price and the prize at the same time. If you won nothing, just leave the prize field empty.</string>
+    <string name="guide_howto_card_title">How to do it</string>
+    <string name="guide_step1">Tap the round + button at the bottom to add a purchase.</string>
+    <string name="guide_step2">Fill in the fields and tap Save.</string>
+    <string name="guide_step3">Once the lotto draw has happened, go to the \"Pending\" tab, tap the purchase and enter the prize - or mark it as lost.</string>
+    <string name="guide_step4">If you win a lottery, go to the \"Lotteries\" tab, tap the lottery and add the prize.</string>
+    <string name="guide_datetime_card_title">Date and time</string>
+    <string name="guide_datetime_intro">When you save a purchase, you fill in two fields that don\'t mean the same thing.</string>
+    <string name="guide_draw_date_timing">Not the day you bought the ticket</string>
+    <string name="guide_draw_date_body2">The date of the draw you\'re playing for. It\'s this date that decides which month the purchase counts towards - both in the list and in the statistics.</string>
+    <string name="guide_bought_time_timing">Printed on your lotto ticket</string>
+    <string name="guide_bought_time_body2">The time when you bought the ticket. If you buy several tickets for the same draw, the time is the only thing telling them apart - so you can find the right ticket again when you later enter the result.</string>
+    <string name="guide_clubs_card_title">Clubs</string>
+    <string name="guide_clubs_body">If you play together with others in a lotto club, you can set a club on each purchase. Then you can later see which club gives you the best return.\n\nIf you play solo, just leave the club field empty.</string>
+    <string name="guide_clubs_note">Important: only enter your own share. If you buy together for 210 kr and you contribute 70 kr, enter 70 kr - and later your own share of the prize.</string>
+    <string name="guide_stats_card_title">The statistics</string>
+    <string name="guide_stats_body1">Return shows how big a share of your money you\'ve gotten back. If you buy for 1,000 kr and win 300 kr, the return is 30%.\n\nNet result is the difference between what you\'ve bought for and what you\'ve won.</string>
+    <string name="guide_stats_body2">At the top you can pick a year. Choosing a specific year applies to the whole page - figures, charts and table alike. Choosing \"All years\" shows your whole history, and the table at the bottom shows one year at a time instead of months.</string>
+    <string name="guide_stats_body3">Only settled purchases count. A lotto purchase still awaiting a result isn\'t included in the calculations.</string>
+    <string name="guide_backup_card_title">Remember to back up</string>
+    <string name="guide_backup_body1">All your data lives only on your phone. Nothing is sent anywhere, and there is no account or cloud.\n\nThis also means your data disappears if you uninstall the app or switch phones.</string>
+    <string name="guide_backup_body2">So take a backup every now and then under Settings → Export backup, and save the file somewhere safe.</string>
+    <string name="guide_customize_card_title">Customize the app</string>
+    <string name="guide_customize_body">If you don\'t use clubs, lotteries or scratch cards, you can turn them off at the top of Settings. They then disappear from the whole app - but nothing is deleted, and you can always turn them back on.\n\nIn the same place you can add, rename and remove your own games, lotteries and clubs.</string>
+    <string name="guide_good_luck">Good luck 🍀</string>
+
+    <!-- SettingsScreen -->
+    <string name="common_add">Add</string>
+    <string name="settings_title">Settings</string>
+    <string name="guide_card_subtitle">Get started and see the difference between the types</string>
+    <string name="settings_section_features">Features</string>
+    <string name="settings_section_language">Language</string>
+    <string name="settings_language_content_desc">Choose language</string>
+    <string name="settings_toggle_clubs_title">Clubs</string>
+    <string name="settings_toggle_clubs_desc">Turn on if you play together with others in a lotto club. When off, the app won\'t ask for a club.</string>
+    <string name="settings_toggle_lotterier_title">Lotteries</string>
+    <string name="settings_toggle_lotterier_desc">Turn on if you buy tickets for Klasselotteriet, Varelotteriet or other lotteries.</string>
+    <string name="settings_toggle_skrabelodder_title">Scratch cards</string>
+    <string name="settings_toggle_skrabelodder_desc">Turn on if you buy scratch cards. Here you enter the price and prize at once, since you scratch it right away.</string>
+    <string name="settings_features_note">Turning off a feature hides it throughout the app and excludes it from the statistics. Your saved purchases aren\'t deleted - they reappear if you turn the feature back on.</string>
+    <string name="settings_section_backup">Backup</string>
+    <string name="backup_last_summary">Last backup: %1$s</string>
+    <string name="backup_new_purchases">%1$d new purchases since the last backup.</string>
+    <string name="backup_up_to_date">The backup is fully up to date.</string>
+    <string name="backup_none_yet">You haven\'t taken a backup yet.</string>
+    <string name="settings_export_title">Export backup</string>
+    <string name="settings_export_subtitle">%1$d purchases saved as JSON</string>
+    <string name="settings_import_title">Import backup</string>
+    <string name="settings_import_subtitle">Load purchases from a JSON file</string>
+    <string name="settings_backup_explainer">The backup file contains all your purchases in JSON format. You can use it to restore your data, e.g. after a reinstall.</string>
+    <string name="settings_section_data">Data</string>
+    <string name="settings_label_games">YOUR LOTTO GAMES</string>
+    <string name="settings_label_lotterier">YOUR LOTTERIES</string>
+    <string name="settings_label_skrabelodder">YOUR SCRATCH CARDS</string>
+    <string name="settings_label_clubs">YOUR CLUBS</string>
+    <string name="settings_empty_games">No lotto games yet.</string>
+    <string name="settings_empty_lotterier">No lotteries yet.</string>
+    <string name="settings_empty_skrabelodder">No scratch cards yet.</string>
+    <string name="settings_empty_clubs">No clubs yet.</string>
+    <string name="settings_add_game_button">+ Add lotto game</string>
+    <string name="settings_add_lotteri_button">+ Add lottery</string>
+    <string name="settings_add_skrabelod_button">+ Add scratch card</string>
+    <string name="settings_add_club_button">+ Add club</string>
+    <string name="settings_version">Lotto Tracker · version %1$s</string>
+    <string name="settings_analytics_title">Anonymous usage statistics</string>
+    <string name="settings_analytics_desc">Help improve the app. No amounts or names are sent.</string>
+    <string name="analytics_prompt_title">Help improve the app?</string>
+    <string name="analytics_prompt_body">May the app send anonymous usage statistics (which screens are used)? Your purchases, prizes and names are never sent. You can change this in Settings.</string>
+    <string name="analytics_prompt_yes">Yes, please</string>
+    <string name="analytics_prompt_no">No thanks</string>
+    <string name="settings_privacy_policy">Privacy policy</string>
+    <string name="privacy_policy_title">Privacy policy</string>
+    <string name="privacy_policy_intro">Lotto Tracker is a private statistics app for your lotto games, lotteries and scratch cards.</string>
+    <string name="privacy_policy_heading_no_data">Your data stays on your device</string>
+    <string name="privacy_policy_point_1">Your purchases, prizes and everything else you enter is never sent to any server.</string>
+    <string name="privacy_policy_point_2">All data, e.g. your purchases and prizes, is stored exclusively locally on your own device.</string>
+    <string name="privacy_policy_point_3">The app does not require login or account creation.</string>
+    <string name="privacy_policy_point_4">The app contains no ads. Anonymous usage statistics (Firebase Analytics) are used only if you say yes — see below.</string>
+    <string name="privacy_policy_point_5">The app does not request access to location, contacts, camera, microphone, or any other sensitive permissions.</string>
+    <string name="privacy_policy_sharing">Your own data (purchases, prizes, names of games and lotteries) is not shared with anyone.</string>
+    <string name="privacy_policy_deletion">If you delete the app, all locally stored data is removed from your device. You can turn usage statistics off at any time in Settings.</string>
+    <string name="privacy_policy_heading_analytics">Anonymous usage statistics (optional)</string>
+    <string name="privacy_policy_analytics_body">If you say yes, the app uses Google Firebase Analytics to see how many people use the app, which screens are used, and whether errors occur. A random installation ID, app version, device type, Android version and country are collected. Amounts, prizes or names of games, lotteries and clubs are never collected, and the app does not use the advertising ID. You can say no from the start or turn it off in Settings. Data is processed by Google (Firebase) under their terms.</string>
+    <string name="privacy_policy_heading_terms">Terms of use</string>
+    <string name="privacy_policy_terms_body">The app is provided as is, without warranty. You are responsible for the information you enter, and for complying with the rules that apply to the games you take part in. We accept no liability for any loss arising from use of the app.</string>
+    <string name="privacy_policy_heading_contact">Contact</string>
+    <string name="privacy_policy_contact_body">If you have questions about this privacy policy, please open an issue on the GitHub repository:</string>
+    <string name="privacy_policy_contact_url">https://github.com/KS71/LottoStats</string>
+    <string name="privacy_policy_updated">Last updated: October 4, 2026</string>
+    <string name="settings_import_confirm_title">Import backup?</string>
+    <string name="settings_import_confirm_body">This deletes all current purchases (%1$d) and replaces them with data from the backup file.\n\nThis action cannot be undone.</string>
+    <string name="settings_import_confirm_action">Import</string>
+    <string name="toast_backup_saved">Backup saved ✓</string>
+    <string name="toast_read_file_failed">Could not read the file</string>
+    <string name="toast_import_success">%1$d purchases imported ✓</string>
+    <string name="toast_import_error">Error: %1$s</string>
+    <string name="settings_edit_game_title">Edit lotto game</string>
+    <string name="settings_edit_lotteri_title">Edit lottery</string>
+    <string name="settings_edit_skrabelod_title">Edit scratch card</string>
+    <string name="settings_edit_club_title">Edit club</string>
+    <string name="settings_edit_name_note">The name is updated on all existing purchases.</string>
+    <string name="settings_add_game_title">Add lotto game</string>
+    <string name="settings_add_lotteri_title">Add lottery</string>
+    <string name="settings_add_skrabelod_title">Add scratch card</string>
+    <string name="settings_add_club_title">Add club</string>
+    <string name="settings_delete_label_game">the lotto game</string>
+    <string name="settings_delete_label_lotteri">the lottery</string>
+    <string name="settings_delete_label_skrabelod">the scratch card</string>
+    <string name="settings_delete_label_club">the club</string>
+    <string name="settings_remove_title">Remove %1$s?</string>
+    <string name="settings_remove_body">%1$s is removed from the list and can no longer be picked when adding a purchase.\n\nYour existing purchases on %2$s are kept and still count in the statistics. You can add the name again at any time.</string>
+    <string name="settings_remove_action">Remove</string>
+    <string name="settings_edit_content_desc">Edit</string>
+    <string name="settings_remove_content_desc">Remove</string>
+</resources>

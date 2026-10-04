@@ -35,16 +35,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dk.lottotracker.R
 import dk.lottotracker.data.Purchase
 import dk.lottotracker.ui.CATEGORY_LOTTERI
 import dk.lottotracker.ui.CATEGORY_LOTTO
 import dk.lottotracker.ui.CATEGORY_SKRABELOD
 import dk.lottotracker.ui.PurchaseViewModel
-import dk.lottotracker.ui.SOLO_CLUB_LABEL
 import dk.lottotracker.ui.clubLabel
 import dk.lottotracker.ui.money
 import dk.lottotracker.ui.percent
@@ -136,30 +137,34 @@ fun StatsScreen(viewModel: PurchaseViewModel, onSettings: () -> Unit = {}) {
     val byGame = remember(lottoResolved, lotteriAll, skrabelodAll) {
         stats(lottoResolved + lotteriAll + skrabelodAll) { it.game }
     }
-    val byClub = remember(lottoResolved) { stats(lottoResolved) { it.clubLabel() } }
+    val soloClubLabel = stringResource(R.string.solo_club_label)
+    val byClub = remember(lottoResolved, soloClubLabel) { stats(lottoResolved) { it.clubLabel(soloClubLabel) } }
 
     // Sammenligning af de typer der rent faktisk er data på.
-    val byType = remember(lottoResolved, lotteriAll, skrabelodAll) {
+    val lottoTypeLabel = stringResource(R.string.type_label_lotto)
+    val lotteriTypeLabel = stringResource(R.string.type_label_lotterier)
+    val skrabelodTypeLabel = stringResource(R.string.type_label_skrabelodder)
+    val byType = remember(lottoResolved, lotteriAll, skrabelodAll, lottoTypeLabel, lotteriTypeLabel, skrabelodTypeLabel) {
         buildList {
-            if (lottoResolved.isNotEmpty()) add(statFor("Lotto", lottoResolved))
-            if (lotteriAll.isNotEmpty()) add(statFor("Lotterier", lotteriAll))
-            if (skrabelodAll.isNotEmpty()) add(statFor("Skrabelodder", skrabelodAll))
+            if (lottoResolved.isNotEmpty()) add(statFor(lottoTypeLabel, lottoResolved))
+            if (lotteriAll.isNotEmpty()) add(statFor(lotteriTypeLabel, lotteriAll))
+            if (skrabelodAll.isNotEmpty()) add(statFor(skrabelodTypeLabel, skrabelodAll))
         }.sortedByDescending { it.ret }
     }
 
     // Er et år valgt, deles der op i årets 12 måneder. Ellers vises ét tal pr. år,
     // så månederne ikke blander flere år sammen.
-    val buckets = remember(inYear, year, availableYears) {
-        val da = Locale("da", "DK")
+    val displayLocale = Locale.getDefault()
+    val buckets = remember(inYear, year, availableYears, displayLocale) {
         if (year != null) {
             (1..12).map { m ->
                 val rows = inYear.filter { it.timestamp.toLocalDateTime().monthValue == m }
                 val month = Month.of(m)
                 ChartBucket(
-                    label = month.getDisplayName(TextStyle.FULL, da)
-                        .replaceFirstChar { it.titlecase(da) },
-                    shortLabel = month.getDisplayName(TextStyle.SHORT, da)
-                        .replaceFirstChar { it.titlecase(da) }.take(3),
+                    label = month.getDisplayName(TextStyle.FULL, displayLocale)
+                        .replaceFirstChar { it.titlecase(displayLocale) },
+                    shortLabel = month.getDisplayName(TextStyle.SHORT, displayLocale)
+                        .replaceFirstChar { it.titlecase(displayLocale) }.take(3),
                     bought = rows.sumOf { it.price },
                     won = rows.sumOf { it.won ?: 0.0 }
                 )
@@ -187,7 +192,7 @@ fun StatsScreen(viewModel: PurchaseViewModel, onSettings: () -> Unit = {}) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                "Statistik",
+                stringResource(R.string.nav_statistik),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f)
@@ -201,7 +206,7 @@ fun StatsScreen(viewModel: PurchaseViewModel, onSettings: () -> Unit = {}) {
             IconButton(onClick = onSettings) {
                 Icon(
                     Icons.Filled.Settings,
-                    contentDescription = "Indstillinger",
+                    contentDescription = stringResource(R.string.content_desc_settings),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -225,7 +230,7 @@ fun StatsScreen(viewModel: PurchaseViewModel, onSettings: () -> Unit = {}) {
             ) {
                 Column(Modifier.padding(20.dp)) {
                     Text(
-                        "NETTORESULTAT",
+                        stringResource(R.string.net_result_label),
                         style = MaterialTheme.typography.labelMedium,
                         letterSpacing = 1.2.sp,
                         fontWeight = FontWeight.SemiBold
@@ -236,16 +241,16 @@ fun StatsScreen(viewModel: PurchaseViewModel, onSettings: () -> Unit = {}) {
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        "Retur ${percent(totalReturn)} · ${resolved.size} afgjorte køb",
+                        stringResource(R.string.net_result_summary, percent(totalReturn), resolved.size),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(Modifier.height(14.dp))
-                    HeroRow("Købt", money(totalBought))
-                    HeroRow("Vundet", money(totalWon))
+                    HeroRow(stringResource(R.string.stat_bought), money(totalBought))
+                    HeroRow(stringResource(R.string.stat_won), money(totalWon))
                     if (pending > 0) {
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "$pending køb afventer resultat",
+                            stringResource(R.string.pending_count_summary, pending),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -254,21 +259,21 @@ fun StatsScreen(viewModel: PurchaseViewModel, onSettings: () -> Unit = {}) {
 
             if (resolved.isEmpty()) {
                 Text(
-                    "Gør nogle køb op (tast gevinst eller markér som tabt) for at se statistik pr. spil og klub.",
+                    stringResource(R.string.stats_empty_hint),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
                 // Giver kun mening når der er mindst to typer at holde op mod hinanden.
                 if (byType.size > 1) {
-                    StatCard("Pr. type", byType)
+                    StatCard(stringResource(R.string.stat_by_type), byType)
                 }
-                if (byGame.isNotEmpty()) StatCard("Pr. spil", byGame)
+                if (byGame.isNotEmpty()) StatCard(stringResource(R.string.stat_by_game), byGame)
                 // Spiller man kun alene, er en klub-opdeling med én "Alene"-række uden værdi.
-                val hasRealClubs = byClub.any { it.name != SOLO_CLUB_LABEL }
-                if (clubsEnabled && hasRealClubs) StatCard("Pr. klub", byClub)
+                val hasRealClubs = byClub.any { it.name != soloClubLabel }
+                if (clubsEnabled && hasRealClubs) StatCard(stringResource(R.string.stat_by_club), byClub)
 
-                val periodTitle = if (year == null) "Pr. år" else "Pr. måned"
-                BucketBarCard("Købt og vundet · $periodTitle", buckets)
+                val periodTitle = if (year == null) stringResource(R.string.period_by_year) else stringResource(R.string.period_by_month)
+                BucketBarCard(stringResource(R.string.bought_and_won_period, periodTitle), buckets)
                 PeriodTable(periodTitle, buckets)
             }
         }
@@ -302,7 +307,7 @@ private fun StatCard(title: String, rows: List<Stat>) {
                     Column(Modifier.weight(1f)) {
                         Text(s.name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
                         Text(
-                            "${s.count} køb · ${money(s.bought)} → ${money(s.won)}",
+                            stringResource(R.string.stat_row_summary, s.count, money(s.bought), money(s.won)),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 1.dp)
@@ -335,9 +340,9 @@ private fun PeriodTable(title: String, buckets: List<ChartBucket>) {
 
             // Header
             Row(Modifier.fillMaxWidth()) {
-                Text("Periode", modifier = Modifier.weight(1.2f), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Købt", modifier = Modifier.weight(0.8f), textAlign = TextAlign.End, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Vundet", modifier = Modifier.weight(0.8f), textAlign = TextAlign.End, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.label_period), modifier = Modifier.weight(1.2f), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.stat_bought), modifier = Modifier.weight(0.8f), textAlign = TextAlign.End, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.stat_won), modifier = Modifier.weight(0.8f), textAlign = TextAlign.End, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text("%", modifier = Modifier.weight(0.6f), textAlign = TextAlign.End, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text("+/-", modifier = Modifier.weight(0.8f), textAlign = TextAlign.End, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -361,12 +366,11 @@ private fun PeriodTable(title: String, buckets: List<ChartBucket>) {
     }
 }
 
-private const val ALL_YEARS_LABEL = "Alle år"
-
 /** Vælger hvilket år hele statistiksiden dækker. null betyder alle år. */
 @Composable
 private fun YearDropdown(years: List<Int>, selected: Int?, onSelect: (Int?) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
+    val allYearsLabel = stringResource(R.string.all_years_label)
 
     Box {
         Surface(
@@ -380,18 +384,18 @@ private fun YearDropdown(years: List<Int>, selected: Int?, onSelect: (Int?) -> U
                 modifier = Modifier.padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp)
             ) {
                 Text(
-                    selected?.toString() ?: ALL_YEARS_LABEL,
+                    selected?.toString() ?: allYearsLabel,
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.labelLarge
                 )
-                Icon(Icons.Filled.ArrowDropDown, contentDescription = "Vælg år", modifier = Modifier.size(20.dp))
+                Icon(Icons.Filled.ArrowDropDown, contentDescription = stringResource(R.string.select_year_content_desc), modifier = Modifier.size(20.dp))
             }
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
                 text = {
                     Text(
-                        ALL_YEARS_LABEL,
+                        allYearsLabel,
                         fontWeight = if (selected == null) FontWeight.Bold else FontWeight.Normal
                     )
                 },

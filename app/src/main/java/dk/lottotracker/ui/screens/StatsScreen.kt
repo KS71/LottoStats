@@ -164,12 +164,13 @@ fun StatsScreen(viewModel: PurchaseViewModel, onSettings: () -> Unit = {}) {
     }
 
     // Er et år valgt, deles der op i årets 12 måneder. Ellers vises ét tal pr. år,
-    // så månederne ikke blander flere år sammen.
+    // så månederne ikke blander flere år sammen. Kun afgjorte køb tæller med, så
+    // diagram og tabel stemmer med totalen øverst.
     val displayLocale = Locale.getDefault()
-    val buckets = remember(inYear, year, availableYears, displayLocale) {
+    val buckets = remember(resolved, year, availableYears, displayLocale) {
         if (year != null) {
             (1..12).map { m ->
-                val rows = inYear.filter { it.timestamp.toLocalDateTime().monthValue == m }
+                val rows = resolved.filter { it.timestamp.toLocalDateTime().monthValue == m }
                 val month = Month.of(m)
                 ChartBucket(
                     label = month.getDisplayName(TextStyle.FULL, displayLocale)
@@ -182,7 +183,7 @@ fun StatsScreen(viewModel: PurchaseViewModel, onSettings: () -> Unit = {}) {
             }
         } else {
             availableYears.sorted().map { y ->
-                val rows = inYear.filter { it.timestamp.toLocalDateTime().year == y }
+                val rows = resolved.filter { it.timestamp.toLocalDateTime().year == y }
                 ChartBucket(
                     label = y.toString(),
                     shortLabel = y.toString(),
@@ -370,10 +371,20 @@ private fun PeriodTable(title: String, buckets: List<ChartBucket>) {
                         textAlign = TextAlign.End,
                         style = MaterialTheme.typography.bodySmall
                     )
-                    Text(String.format(da, "%.0f", b.expense), modifier = Modifier.weight(0.8f), textAlign = TextAlign.End, style = MaterialTheme.typography.bodySmall)
+                    Text(signedWhole(b.net, da), modifier = Modifier.weight(0.8f), textAlign = TextAlign.End, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
+    }
+}
+
+/** Helt kronebeløb med fortegn, fx "+200" eller "−100". Nul vises uden fortegn. */
+private fun signedWhole(value: Double, locale: Locale): String {
+    val text = String.format(locale, "%.0f", kotlin.math.abs(value))
+    return when {
+        text == "0" -> text
+        value < 0 -> "−$text"
+        else -> "+$text"
     }
 }
 

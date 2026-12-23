@@ -1,22 +1,30 @@
 # Privatlivspolitik for Lotto Tracker
 
-Sidst opdateret: 2. september 2026
+Sidst opdateret: 23. december 2026
 
 ## Dansk
 
-Lotto Tracker ("appen") er udviklet som en privat statistik-app til Lotto, Viking Lotto og Eurojackpot.
+Lotto Tracker ("appen") er udviklet som en privat statistik-app til dine lottospil, tipskuponer, lotterier og skrabelodder.
 
-**Vi indsamler ingen data.**
+### Dine data bliver på din enhed
 
-- Appen har ikke adgang til internettet og sender ingen oplysninger til nogen server.
-- Alle data (fx importerede resultater og statistikker) gemmes udelukkende lokalt på din egen enhed.
+- Dine køb, gevinster og alt andet, du taster ind, sendes aldrig til nogen server.
+- Alle data, fx dine køb og gevinster, gemmes udelukkende lokalt på din egen enhed.
 - Appen kræver ikke login eller oprettelse af en konto.
-- Appen indeholder ingen reklamer og ingen tredjeparts-sporing eller analytics-værktøjer.
+- Appen indeholder ingen reklamer. Anonym brugsstatistik (Firebase Analytics) bruges kun, hvis du selv siger ja — se nedenfor.
 - Appen beder ikke om adgang til placering, kontakter, kamera, mikrofon eller andre følsomme tilladelser.
 
-Da appen ikke indsamler, gemmer eller deler personoplysninger uden for din egen enhed, er der ingen data at videregive til tredjepart.
+Dine egne data (køb, gevinster, navne på spil og lotterier) deles ikke med nogen.
 
-Hvis du sletter appen, slettes alle lokalt gemte data fra din enhed.
+Hvis du sletter appen, slettes alle lokalt gemte data fra din enhed. Du kan til enhver tid slå brugsstatistik fra under Indstillinger.
+
+### Anonym brugsstatistik (valgfri)
+
+Hvis du siger ja, bruger appen Google Firebase Analytics til at se, hvor mange der bruger appen, hvilke skærme der bruges, hvilken type køb der registreres (fx lotto eller skrabelod), og om fejl opstår. Der indsamles en tilfældig installations-ID, appversion, enhedstype, Android-version og land. Der indsamles aldrig beløb, gevinster eller navne på spil, lotterier eller klubber, og appen bruger ikke reklame-ID. Du kan sige nej fra start eller slå det fra under Indstillinger. Data behandles af Google (Firebase) efter deres vilkår.
+
+### Vilkår for brug
+
+Appen stilles til rådighed, som den er, uden garanti. Du er selv ansvarlig for de oplysninger, du taster ind, og for at overholde gældende regler for spil, du selv deltager i. Vi fraskriver os ansvar for tab, der opstår som følge af brug af appen.
 
 ### Kontakt
 
@@ -27,19 +35,29 @@ https://github.com/KS71/LottoStats
 
 ## English
 
-Lotto Tracker ("the app") is a private statistics app for Lotto, Viking Lotto and Eurojackpot.
+Last updated: December 23, 2026
 
-**We do not collect any data.**
+Lotto Tracker ("the app") is a private statistics app for your lotto games, football pools coupons (tips), lotteries and scratch cards.
 
-- The app has no internet access and does not send any information to any server.
-- All data (e.g. imported results and statistics) is stored exclusively locally on your own device.
+### Your data stays on your device
+
+- Your purchases, prizes and everything else you enter is never sent to any server.
+- All data, e.g. your purchases and prizes, is stored exclusively locally on your own device.
 - The app does not require login or account creation.
-- The app contains no ads and no third-party tracking or analytics tools.
+- The app contains no ads. Anonymous usage statistics (Firebase Analytics) are used only if you say yes — see below.
 - The app does not request access to location, contacts, camera, microphone, or any other sensitive permissions.
 
-Since the app does not collect, store, or share personal data outside your own device, there is no data to disclose to third parties.
+Your own data (purchases, prizes, names of games and lotteries) is not shared with anyone.
 
-If you delete the app, all locally stored data is removed from your device.
+If you delete the app, all locally stored data is removed from your device. You can turn usage statistics off at any time in Settings.
+
+### Anonymous usage statistics (optional)
+
+If you say yes, the app uses Google Firebase Analytics to see how many people use the app, which screens are used, which type of purchase is registered (e.g. lotto or scratch card), and whether errors occur. A random installation ID, app version, device type, Android version and country are collected. Amounts, prizes or names of games, lotteries and clubs are never collected, and the app does not use the advertising ID. You can say no from the start or turn it off in Settings. Data is processed by Google (Firebase) under their terms.
+
+### Terms of use
+
+The app is provided as is, without warranty. You are responsible for the information you enter, and for complying with the rules that apply to the games you take part in. We accept no liability for any loss arising from use of the app.
 
 ### Contact
 

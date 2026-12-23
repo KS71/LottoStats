@@ -40,8 +40,8 @@ data class ChartBucket(
     /** null når der intet er købt — så kan der ikke regnes en procent. */
     val percent: Double? get() = if (bought > 0) won / bought * 100.0 else null
 
-    /** Udgiften kan ikke blive negativ; en gevinst uden køb er 0 kr brugt, ikke minus. */
-    val expense: Double get() = (bought - won).coerceAtLeast(0.0)
+    /** Nettoresultat: positivt når der er vundet mere, end der er købt for. */
+    val net: Double get() = won - bought
 }
 
 /** Købt og vundet side om side for hver måned eller hvert år. */

@@ -10,5 +10,6 @@ fun categoryDisplayName(category: String): String = when (category) {
     CATEGORY_LOTTO -> stringResource(R.string.category_lotto)
     CATEGORY_LOTTERI -> stringResource(R.string.category_lotteri)
     CATEGORY_SKRABELOD -> stringResource(R.string.category_skrabelod)
+    CATEGORY_TIPS -> stringResource(R.string.category_tips)
     else -> category
 }

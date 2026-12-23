@@ -12,7 +12,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -49,6 +59,7 @@ import androidx.navigation.compose.rememberNavController
 import dk.lottotracker.ui.PurchaseViewModel
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import dk.lottotracker.ui.screens.AddPurchaseScreen
 import dk.lottotracker.ui.screens.GuideScreen
@@ -76,13 +87,13 @@ class MainActivity : AppCompatActivity() {
 private fun AppRoot() {
     val navController = rememberNavController()
     val viewModel: PurchaseViewModel = viewModel()
-    var selectedLotteri by remember { mutableStateOf("") }
+    var selectedLotteri by rememberSaveable { mutableStateOf("") }
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
     val context = LocalContext.current
-    var showAnalyticsPrompt by remember { mutableStateOf(!Analytics.hasAsked(context)) }
+    var showAnalyticsPrompt by rememberSaveable { mutableStateOf(!Analytics.hasAsked(context)) }
     LaunchedEffect(currentRoute) { currentRoute?.let { Analytics.logScreen(it) } }
     if (showAnalyticsPrompt) {
         AlertDialog(
@@ -104,6 +115,9 @@ private fun AppRoot() {
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        // safeDrawing = systembarer + kamera-udskæring + tastatur, så indhold aldrig
+        // havner under dem i liggende format, på foldbare eller i opdelt skærm.
+        contentWindowInsets = WindowInsets.safeDrawing,
         bottomBar = {
             if (currentRoute !in listOf("add", "settings", "lotteriDetail", "guide", "privacyPolicy")) {
                 BottomBar(
@@ -120,59 +134,72 @@ private fun AppRoot() {
             }
         }
     ) { padding ->
-        NavHost(
-            navController = navController,
-            startDestination = "home",
-            modifier = Modifier.padding(padding)
+        // På tablets, udfoldede foldbare og store vinduer centreres indholdet med en
+        // maksimal bredde, så kort og knapper ikke strækkes ud over hele skærmen.
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentAlignment = Alignment.TopCenter
         ) {
-            composable("home") {
-                HomeScreen(
-                    viewModel,
-                    onSettings = { navController.navigate("settings") },
-                    onOpenLotteri = { name ->
-                        selectedLotteri = name
-                        navController.navigate("lotteriDetail")
-                    }
-                )
-            }
-            composable("stats") {
-                StatsScreen(viewModel, onSettings = { navController.navigate("settings") })
-            }
-            composable("add") {
-                AddPurchaseScreen(
-                    viewModel = viewModel,
-                    onDone = { navController.popBackStack() }
-                )
-            }
-            composable("settings") {
-                SettingsScreen(
-                    viewModel = viewModel,
-                    onBack = { navController.popBackStack() },
-                    onOpenGuide = { navController.navigate("guide") },
-                    onOpenPrivacyPolicy = { navController.navigate("privacyPolicy") }
-                )
-            }
-            composable("guide") {
-                GuideScreen(
-                    viewModel = viewModel,
-                    onBack = { navController.popBackStack() }
-                )
-            }
-            composable("privacyPolicy") {
-                PrivacyPolicyScreen(
-                    onBack = { navController.popBackStack() }
-                )
-            }
-            composable("lotteriDetail") {
-                LotteriDetailScreen(
-                    viewModel = viewModel,
-                    lotteri = selectedLotteri,
-                    onBack = { navController.popBackStack() }
-                )
+            NavHost(
+                navController = navController,
+                startDestination = "home",
+                modifier = Modifier
+                    .fillMaxSize()
+                    .widthIn(max = MaxContentWidth)
+            ) {
+                composable("home") {
+                    HomeScreen(
+                        viewModel,
+                        onSettings = { navController.navigate("settings") },
+                        onOpenLotteri = { name ->
+                            selectedLotteri = name
+                            navController.navigate("lotteriDetail")
+                        }
+                    )
+                }
+                composable("stats") {
+                    StatsScreen(viewModel, onSettings = { navController.navigate("settings") })
+                }
+                composable("add") {
+                    AddPurchaseScreen(
+                        viewModel = viewModel,
+                        onDone = { navController.popBackStack() }
+                    )
+                }
+                composable("settings") {
+                    SettingsScreen(
+                        viewModel = viewModel,
+                        onBack = { navController.popBackStack() },
+                        onOpenGuide = { navController.navigate("guide") },
+                        onOpenPrivacyPolicy = { navController.navigate("privacyPolicy") }
+                    )
+                }
+                composable("guide") {
+                    GuideScreen(
+                        viewModel = viewModel,
+                        onBack = { navController.popBackStack() }
+                    )
+                }
+                composable("privacyPolicy") {
+                    PrivacyPolicyScreen(
+                        onBack = { navController.popBackStack() }
+                    )
+                }
+                composable("lotteriDetail") {
+                    LotteriDetailScreen(
+                        viewModel = viewModel,
+                        lotteri = selectedLotteri,
+                        onBack = { navController.popBackStack() }
+                    )
+                }
             }
         }
     }
 }
+
+private val MaxContentWidth = 720.dp
 
 @Composable
 private fun BottomBar(
@@ -187,7 +214,12 @@ private fun BottomBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
+                .windowInsetsPadding(
+                    WindowInsets.navigationBars.union(WindowInsets.displayCutout)
+                        .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+                )
+                .wrapContentWidth()
+                .widthIn(max = MaxContentWidth)
                 .height(74.dp)
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically

@@ -32,6 +32,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +46,8 @@ import dk.lottotracker.data.Purchase
 import dk.lottotracker.ui.CATEGORY_LOTTERI
 import dk.lottotracker.ui.CATEGORY_LOTTO
 import dk.lottotracker.ui.CATEGORY_SKRABELOD
+import dk.lottotracker.ui.CATEGORY_TIPS
+import dk.lottotracker.ui.awaitsResult
 import dk.lottotracker.ui.PurchaseViewModel
 import dk.lottotracker.ui.clubLabel
 import dk.lottotracker.ui.money
@@ -92,14 +95,16 @@ fun StatsScreen(viewModel: PurchaseViewModel, onSettings: () -> Unit = {}) {
     val clubsEnabled by viewModel.clubsEnabled.collectAsState()
     val lotterierEnabled by viewModel.lotterierEnabled.collectAsState()
     val skrabelodderEnabled by viewModel.skrabelodderEnabled.collectAsState()
+    val tipsEnabled by viewModel.tipsEnabled.collectAsState()
 
     // Slåede-fra kategorier holdes helt ude af statistikken. Intet slettes —
     // de kommer med igen, hvis funktionen slås til.
-    val purchases = remember(allPurchases, lotterierEnabled, skrabelodderEnabled) {
+    val purchases = remember(allPurchases, lotterierEnabled, skrabelodderEnabled, tipsEnabled) {
         allPurchases.filter {
             when (it.category) {
                 CATEGORY_LOTTERI -> lotterierEnabled
                 CATEGORY_SKRABELOD -> skrabelodderEnabled
+                CATEGORY_TIPS -> tipsEnabled
                 else -> true
             }
         }
@@ -109,7 +114,7 @@ fun StatsScreen(viewModel: PurchaseViewModel, onSettings: () -> Unit = {}) {
         purchases.map { it.timestamp.toLocalDateTime().year }.distinct().sortedDescending()
     }
     // null = "Alle år". Standard, så de samlede tal foroven dækker hele historikken.
-    var selectedYear by remember { mutableStateOf<Int?>(null) }
+    var selectedYear by rememberSaveable { mutableStateOf<Int?>(null) }
     val year = selectedYear?.takeIf { it in availableYears }
 
     // Årsvalget gælder hele siden — ikke kun tabellen nederst.
@@ -127,26 +132,32 @@ fun StatsScreen(viewModel: PurchaseViewModel, onSettings: () -> Unit = {}) {
     val skrabelodAll = remember(inYear) {
         inYear.filter { it.category == CATEGORY_SKRABELOD }
     }
+    // Kun afgjorte tipskuponer tæller med — en uafgjort kupon har endnu intet resultat.
+    val tipsResolved = remember(inYear) {
+        inYear.filter { it.category == CATEGORY_TIPS && it.isResolved }
+    }
     val resolved = remember(inYear) { inYear.filter { it.isResolved } }
     val totalBought = remember(resolved) { resolved.sumOf { it.price } }
     val totalWon = remember(resolved) { resolved.sumOf { it.won ?: 0.0 } }
     val totalReturn = if (totalBought > 0) totalWon / totalBought * 100.0 else 0.0
-    val pending = inYear.count { it.category == CATEGORY_LOTTO && !it.isResolved }
-    // "Pr. spil" viser lottospil, lotterier OG skrabelodder samlet — kun klubber
+    val pending = inYear.count { awaitsResult(it.category) && !it.isResolved }
+    // "Pr. spil" viser lottospil, tips, lotterier OG skrabelodder samlet — kun klubber
     // er lotto-specifikt.
-    val byGame = remember(lottoResolved, lotteriAll, skrabelodAll) {
-        stats(lottoResolved + lotteriAll + skrabelodAll) { it.game }
+    val byGame = remember(lottoResolved, tipsResolved, lotteriAll, skrabelodAll) {
+        stats(lottoResolved + tipsResolved + lotteriAll + skrabelodAll) { it.game }
     }
     val soloClubLabel = stringResource(R.string.solo_club_label)
     val byClub = remember(lottoResolved, soloClubLabel) { stats(lottoResolved) { it.clubLabel(soloClubLabel) } }
 
     // Sammenligning af de typer der rent faktisk er data på.
     val lottoTypeLabel = stringResource(R.string.type_label_lotto)
+    val tipsTypeLabel = stringResource(R.string.type_label_tips)
     val lotteriTypeLabel = stringResource(R.string.type_label_lotterier)
     val skrabelodTypeLabel = stringResource(R.string.type_label_skrabelodder)
-    val byType = remember(lottoResolved, lotteriAll, skrabelodAll, lottoTypeLabel, lotteriTypeLabel, skrabelodTypeLabel) {
+    val byType = remember(lottoResolved, tipsResolved, lotteriAll, skrabelodAll, lottoTypeLabel, tipsTypeLabel, lotteriTypeLabel, skrabelodTypeLabel) {
         buildList {
             if (lottoResolved.isNotEmpty()) add(statFor(lottoTypeLabel, lottoResolved))
+            if (tipsResolved.isNotEmpty()) add(statFor(tipsTypeLabel, tipsResolved))
             if (lotteriAll.isNotEmpty()) add(statFor(lotteriTypeLabel, lotteriAll))
             if (skrabelodAll.isNotEmpty()) add(statFor(skrabelodTypeLabel, skrabelodAll))
         }.sortedByDescending { it.ret }
@@ -369,7 +380,7 @@ private fun PeriodTable(title: String, buckets: List<ChartBucket>) {
 /** Vælger hvilket år hele statistiksiden dækker. null betyder alle år. */
 @Composable
 private fun YearDropdown(years: List<Int>, selected: Int?, onSelect: (Int?) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
     val allYearsLabel = stringResource(R.string.all_years_label)
 
     Box {

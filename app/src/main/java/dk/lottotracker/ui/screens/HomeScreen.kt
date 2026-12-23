@@ -37,6 +37,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,6 +53,8 @@ import dk.lottotracker.data.Purchase
 import dk.lottotracker.ui.CATEGORY_LOTTERI
 import dk.lottotracker.ui.CATEGORY_LOTTO
 import dk.lottotracker.ui.CATEGORY_SKRABELOD
+import dk.lottotracker.ui.CATEGORY_TIPS
+import dk.lottotracker.ui.awaitsResult
 import dk.lottotracker.ui.PurchaseViewModel
 import dk.lottotracker.ui.clubLabel
 import dk.lottotracker.ui.formatDateTime
@@ -77,13 +80,14 @@ fun HomeScreen(
     val clubsEnabled by viewModel.clubsEnabled.collectAsState()
     val lotterierEnabled by viewModel.lotterierEnabled.collectAsState()
     val skrabelodderEnabled by viewModel.skrabelodderEnabled.collectAsState()
-    var selectedTab by remember { mutableStateOf(HomeTab.ALLE) }
-    var selected by remember { mutableStateOf<Purchase?>(null) }
-    var editing by remember { mutableStateOf<Purchase?>(null) }
-    var confirmDelete by remember { mutableStateOf<Purchase?>(null) }
-    var addWinFor by remember { mutableStateOf<String?>(null) }
+    val tipsEnabled by viewModel.tipsEnabled.collectAsState()
+    var selectedTab by rememberSaveable { mutableStateOf(HomeTab.ALLE) }
+    var selected by rememberSaveable { mutableStateOf<Purchase?>(null) }
+    var editing by rememberSaveable { mutableStateOf<Purchase?>(null) }
+    var confirmDelete by rememberSaveable { mutableStateOf<Purchase?>(null) }
+    var addWinFor by rememberSaveable { mutableStateOf<String?>(null) }
     // Den nuværende måned er åben fra start; resten foldes ud ved tryk.
-    var expandedMonths by remember { mutableStateOf(setOf(YearMonth.now())) }
+    var expandedMonths by rememberSaveable { mutableStateOf(setOf(YearMonth.now())) }
 
     // Slås lotterier fra mens man står på fanen, falder man tilbage til "Alle".
     val tab = if (!lotterierEnabled && selectedTab == HomeTab.LOTTERIER) HomeTab.ALLE else selectedTab
@@ -95,15 +99,21 @@ fun HomeScreen(
     val skrabelodPurchases =
         if (skrabelodderEnabled) purchases.filter { it.category == CATEGORY_SKRABELOD }
         else emptyList()
+    // Tips købes før kampene spilles, så de afventer et resultat ligesom lotto.
+    val tipsPurchases =
+        if (tipsEnabled) purchases.filter { it.category == CATEGORY_TIPS }
+        else emptyList()
     // "Alle" skal være alt — også lotteri-betalinger og -gevinster. Ellers passer
     // månedstotalerne her ikke med statistikkens "Total".
-    val alle = (lottoPurchases + skrabelodPurchases + if (lotterierEnabled) lotteriPurchases else emptyList())
+    val alle = (lottoPurchases + tipsPurchases + skrabelodPurchases + if (lotterierEnabled) lotteriPurchases else emptyList())
         .sortedByDescending { it.timestamp }
-    val pendingCount = lottoPurchases.count { !it.isResolved }
+    val afventer = (lottoPurchases + tipsPurchases).filter { !it.isResolved }
+        .sortedByDescending { it.timestamp }
+    val pendingCount = afventer.size
 
     val visible = when (tab) {
         HomeTab.ALLE -> alle
-        HomeTab.AFVENTER -> lottoPurchases.filter { !it.isResolved }
+        HomeTab.AFVENTER -> afventer
         HomeTab.LOTTERIER -> emptyList()
     }
 
@@ -577,7 +587,7 @@ private fun ResultDialog(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
-    var wonText by remember {
+    var wonText by rememberSaveable {
         mutableStateOf(
             when (val w = purchase.won) {
                 null, 0.0 -> ""
@@ -588,10 +598,12 @@ private fun ResultDialog(
     val parsedWon = wonText.replace(',', '.').toDoubleOrNull()
 
     val isLotto = purchase.category == CATEGORY_LOTTO
+    // Tips afventer et resultat ligesom lotto, men spilles uden klub.
+    val awaits = awaitsResult(purchase.category)
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (isLotto) R.string.result_dialog_title_lotto else R.string.result_dialog_title_scratch)) },
+        title = { Text(stringResource(if (awaits) R.string.result_dialog_title_lotto else R.string.result_dialog_title_scratch)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(if (isLotto) "${purchase.game} · ${purchase.clubLabel(stringResource(R.string.solo_club_label))}" else purchase.game)
@@ -616,9 +628,9 @@ private fun ResultDialog(
                         onClick = { onSave(0.0) },
                         label = { Text(stringResource(R.string.mark_as_lost)) }
                     )
-                    // Kun lotto kan sættes tilbage til "afventer" — et skrabelod er
-                    // altid afgjort i samme øjeblik det er købt.
-                    if (isLotto && purchase.isResolved) {
+                    // Kun lotto og tips kan sættes tilbage til "afventer" — et skrabelod
+                    // er altid afgjort i samme øjeblik det er købt.
+                    if (awaits && purchase.isResolved) {
                         AssistChip(
                             onClick = { onSave(null) },
                             label = { Text(stringResource(R.string.reset_action)) }

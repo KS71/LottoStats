@@ -32,6 +32,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,8 +65,8 @@ fun LotteriDetailScreen(
     val won = remember(entries) { entries.sumOf { it.won ?: 0.0 } }
     val ret = if (bought > 0) won / bought * 100.0 else 0.0
 
-    var showAddWin by remember { mutableStateOf(false) }
-    var editing by remember { mutableStateOf<Purchase?>(null) }
+    var showAddWin by rememberSaveable { mutableStateOf(false) }
+    var editing by rememberSaveable { mutableStateOf<Purchase?>(null) }
 
     Scaffold(
         topBar = {

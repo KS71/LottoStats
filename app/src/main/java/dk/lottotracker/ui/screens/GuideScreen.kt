@@ -43,6 +43,7 @@ fun GuideScreen(
     val clubsEnabled by viewModel.clubsEnabled.collectAsState()
     val lotterierEnabled by viewModel.lotterierEnabled.collectAsState()
     val skrabelodderEnabled by viewModel.skrabelodderEnabled.collectAsState()
+    val tipsEnabled by viewModel.tipsEnabled.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
@@ -72,7 +73,7 @@ fun GuideScreen(
             )
 
             // Kernen i guiden: hvorfor de tre typer opfører sig forskelligt
-            if (lotterierEnabled || skrabelodderEnabled) {
+            if (lotterierEnabled || skrabelodderEnabled || tipsEnabled) {
                 GuideCard(stringResource(R.string.guide_types_card_title)) {
                     Text(
                         stringResource(R.string.guide_types_intro),
@@ -85,6 +86,15 @@ fun GuideScreen(
                         timing = stringResource(R.string.guide_type_lotto_timing),
                         body = stringResource(R.string.guide_type_lotto_body)
                     )
+
+                    if (tipsEnabled) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        TypeBlock(
+                            name = stringResource(R.string.category_tips),
+                            timing = stringResource(R.string.guide_type_tips_timing),
+                            body = stringResource(R.string.guide_type_tips_body)
+                        )
+                    }
 
                     if (lotterierEnabled) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

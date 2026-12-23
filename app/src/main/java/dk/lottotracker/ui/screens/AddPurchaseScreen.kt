@@ -40,6 +40,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,6 +53,7 @@ import dk.lottotracker.R
 import dk.lottotracker.ui.CATEGORY_LOTTERI
 import dk.lottotracker.ui.CATEGORY_LOTTO
 import dk.lottotracker.ui.CATEGORY_SKRABELOD
+import dk.lottotracker.ui.CATEGORY_TIPS
 import dk.lottotracker.ui.PurchaseViewModel
 import dk.lottotracker.ui.categoryDisplayName
 import dk.lottotracker.ui.formatDate
@@ -71,43 +73,49 @@ fun AddPurchaseScreen(
     val gameOptions by viewModel.availableGames.collectAsState()
     val lotteriOptions by viewModel.availableLotterier.collectAsState()
     val skrabelodOptions by viewModel.availableSkrabelodder.collectAsState()
+    val tipsOptions by viewModel.availableTips.collectAsState()
     val clubsEnabled by viewModel.clubsEnabled.collectAsState()
     val lotterierEnabled by viewModel.lotterierEnabled.collectAsState()
     val skrabelodderEnabled by viewModel.skrabelodderEnabled.collectAsState()
+    val tipsEnabled by viewModel.tipsEnabled.collectAsState()
 
     // Kun de kategorier brugeren har slået til. Lotto kan ikke fravælges.
     val categories = buildList {
         add(CATEGORY_LOTTO)
+        if (tipsEnabled) add(CATEGORY_TIPS)
         if (lotterierEnabled) add(CATEGORY_LOTTERI)
         if (skrabelodderEnabled) add(CATEGORY_SKRABELOD)
     }
 
     val now = remember { LocalDateTime.now().withSecond(0).withNano(0) }
-    var selectedCategory by remember { mutableStateOf(CATEGORY_LOTTO) }
+    var selectedCategory by rememberSaveable { mutableStateOf(CATEGORY_LOTTO) }
     // Slås en kategori fra mens skærmen er åben, falder vi tilbage til lotto.
     val category = if (selectedCategory in categories) selectedCategory else CATEGORY_LOTTO
-    var club by remember { mutableStateOf("") }
-    var game by remember(gameOptions) { mutableStateOf(gameOptions.firstOrNull() ?: "") }
-    var lotteri by remember(lotteriOptions) { mutableStateOf(lotteriOptions.firstOrNull() ?: "") }
-    var skrabelod by remember(skrabelodOptions) { mutableStateOf(skrabelodOptions.firstOrNull() ?: "") }
-    var priceText by remember { mutableStateOf("") }
-    var wonText by remember { mutableStateOf("") }
-    var date by remember { mutableStateOf(now.toLocalDate()) }
-    var time by remember { mutableStateOf(now.toLocalTime()) }
+    var club by rememberSaveable { mutableStateOf("") }
+    var game by rememberSaveable(gameOptions) { mutableStateOf(gameOptions.firstOrNull() ?: "") }
+    var lotteri by rememberSaveable(lotteriOptions) { mutableStateOf(lotteriOptions.firstOrNull() ?: "") }
+    var skrabelod by rememberSaveable(skrabelodOptions) { mutableStateOf(skrabelodOptions.firstOrNull() ?: "") }
+    var tips by rememberSaveable(tipsOptions) { mutableStateOf(tipsOptions.firstOrNull() ?: "") }
+    var priceText by rememberSaveable { mutableStateOf("") }
+    var wonText by rememberSaveable { mutableStateOf("") }
+    var date by rememberSaveable { mutableStateOf(now.toLocalDate()) }
+    var time by rememberSaveable { mutableStateOf(now.toLocalTime()) }
 
-    var clubExpanded by remember { mutableStateOf(false) }
-    var showDatePicker by remember { mutableStateOf(false) }
-    var showTimePicker by remember { mutableStateOf(false) }
-    var showTimeHelp by remember { mutableStateOf(false) }
+    var clubExpanded by rememberSaveable { mutableStateOf(false) }
+    var showDatePicker by rememberSaveable { mutableStateOf(false) }
+    var showTimePicker by rememberSaveable { mutableStateOf(false) }
+    var showTimeHelp by rememberSaveable { mutableStateOf(false) }
 
     val isLotto = category == CATEGORY_LOTTO
     val isSkrabelod = category == CATEGORY_SKRABELOD
+    val isTips = category == CATEGORY_TIPS
     val price = priceText.replace(',', '.').toDoubleOrNull()
     // Tom gevinst betyder 0 kr — skrabeloddet gav ikke noget.
     val won = if (wonText.isBlank()) 0.0 else wonText.replace(',', '.').toDoubleOrNull()
     // Klub er valgfri — mange spiller alene og hører ikke til nogen klub.
     val canSave = when {
         isLotto -> game.isNotBlank() && price != null && price > 0
+        isTips -> tips.isNotBlank() && price != null && price > 0
         isSkrabelod -> skrabelod.isNotBlank() && price != null && price > 0 && won != null
         else -> lotteri.isNotBlank() && price != null && price > 0
     }
@@ -131,6 +139,7 @@ fun AddPurchaseScreen(
             Text(
                 when {
                     isLotto -> stringResource(R.string.add_purchase_title)
+                    isTips -> stringResource(R.string.add_tips_title)
                     isSkrabelod -> stringResource(R.string.add_scratch_title)
                     else -> stringResource(R.string.add_lotteri_title)
                 },
@@ -249,6 +258,44 @@ fun AddPurchaseScreen(
                     if (gameOptions.isEmpty()) {
                         Text(
                             stringResource(R.string.no_games_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            } else if (isTips) {
+                // Tips — knapper. Spilles uden klub, og resultatet kommer efter kampene.
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(stringResource(R.string.label_tips), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.horizontalScroll(rememberScrollState())
+                    ) {
+                        tipsOptions.forEach { t ->
+                            val sel = tips == t
+                            Surface(
+                                onClick = { tips = t },
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (sel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                                contentColor = if (sel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                                ),
+                                modifier = Modifier.padding(vertical = 2.dp)
+                            ) {
+                                Text(
+                                    t,
+                                    textAlign = TextAlign.Center,
+                                    fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal,
+                                    modifier = Modifier.padding(vertical = 12.dp, horizontal = 16.dp)
+                                )
+                            }
+                        }
+                    }
+                    if (tipsOptions.isEmpty()) {
+                        Text(
+                            stringResource(R.string.no_tips_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
@@ -433,6 +480,7 @@ fun AddPurchaseScreen(
                     val ts = LocalDateTime.of(date, time).toEpochMillis()
                     when {
                         isLotto -> viewModel.addPurchase(if (clubsEnabled) club else "", game, price!!, ts)
+                        isTips -> viewModel.addTipsPurchase(tips, price!!, ts)
                         isSkrabelod -> viewModel.addScratchCard(skrabelod, price!!, won ?: 0.0, ts)
                         else -> viewModel.addLotteryPayment(lotteri, price!!, ts)
                     }

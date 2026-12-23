@@ -25,6 +25,20 @@
     <string name="category_lotto">Lotto</string>
     <string name="category_lotteri">Lottery</string>
     <string name="category_skrabelod">Scratch card</string>
+    <string name="category_tips">Pools</string>
+    <string name="label_tips">Coupon</string>
+    <string name="add_tips_title">New pools coupon</string>
+    <string name="edit_tips_title">Edit pools coupon</string>
+    <string name="type_label_tips">Pools</string>
+    <string name="no_tips_hint">You have no pools coupons. Add one under Settings → Your pools.</string>
+    <string name="settings_toggle_tips_title">Pools</string>
+    <string name="settings_toggle_tips_desc">Turn on if you play football pools, e.g. Tips 13. You buy rows and enter the prize once the matches have been played.</string>
+    <string name="settings_label_tips">YOUR POOLS</string>
+    <string name="settings_empty_tips">No pools coupons yet.</string>
+    <string name="settings_add_tips_button">+ Add pools coupon</string>
+    <string name="settings_add_tips_title">Add pools coupon</string>
+    <string name="settings_edit_tips_title">Edit pools coupon</string>
+    <string name="settings_delete_label_tips">the pools coupon</string>
 
     <string name="solo_club_label">Solo</string>
     <string name="result_pending">Pending</string>
@@ -123,6 +137,8 @@
     <string name="guide_type_lotto_body">You buy one or more lines, maybe a whole coupon, for a draw, and only afterwards do you know if you won. That\'s why the purchase gets the status \"Pending\" until you enter the result yourself.</string>
     <string name="guide_type_lotteri_timing">Payment and prize aren\'t linked</string>
     <string name="guide_type_lotteri_body">You pay for a ticket number - maybe every month or every quarter - and keep the number for a long time. Prizes turn up along the way without belonging to any one payment. That\'s why you register payments and prizes separately, and there is no \"Pending\".</string>
+    <string name="guide_type_tips_timing">The result comes after the matches</string>
+    <string name="guide_type_tips_body">You predict the outcome of a series of football matches and buy the rows you want to play. Only once the matches have been played do you know whether you won, so the coupon stays \"Pending\" until you enter the result. Pools are played without a club.</string>
     <string name="guide_type_skrabelod_timing">You know the result right away</string>
     <string name="guide_type_skrabelod_body">You scratch the card on the spot and immediately know if there was a prize. That\'s why you enter the price and the prize at the same time. If you won nothing, just leave the prize field empty.</string>
     <string name="guide_howto_card_title">How to do it</string>

@@ -47,7 +47,7 @@ data class ChartBucket(
 /** Købt og vundet side om side for hver måned eller hvert år. */
 @Composable
 fun BucketBarCard(title: String, buckets: List<ChartBucket>) {
-    val boughtColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val boughtColor = MaterialTheme.colorScheme.error
     val wonColor = WinGreen
 
     Card(

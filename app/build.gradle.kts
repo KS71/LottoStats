@@ -14,8 +14,8 @@ android {
         applicationId = "dk.lottotracker"
         minSdk = 26
         targetSdk = 36
-        versionCode = 30
-        versionName = "1.30"
+        versionCode = 34
+        versionName = "1.34"
         vectorDrawables { useSupportLibrary = true }
     }
 

@@ -29,6 +29,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -40,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import dk.lottotracker.R
 import dk.lottotracker.data.Purchase
 import dk.lottotracker.ui.CATEGORY_LOTTO
+import dk.lottotracker.ui.CATEGORY_TIPS
 import dk.lottotracker.ui.PurchaseViewModel
 import dk.lottotracker.ui.formatDate
 import dk.lottotracker.ui.formatTime
@@ -63,30 +65,47 @@ fun EditPurchaseDialog(
     onSave: (Purchase) -> Unit
 ) {
     val isLotto = purchase.category == CATEGORY_LOTTO
+    val isTips = purchase.category == CATEGORY_TIPS
     val gameOptions by viewModel.availableGames.collectAsState()
     val skrabelodOptions by viewModel.availableSkrabelodder.collectAsState()
+    val tipsOptions by viewModel.availableTips.collectAsState()
     val clubOptions by viewModel.availableClubs.collectAsState()
 
     // Det nuværende navn skal altid kunne vælges, også hvis det senere er fjernet fra listen.
-    val options = remember(isLotto, gameOptions, skrabelodOptions, purchase.game) {
-        ((if (isLotto) gameOptions else skrabelodOptions) + purchase.game).distinct()
+    val options = remember(isLotto, isTips, gameOptions, skrabelodOptions, tipsOptions, purchase.game) {
+        val base = when {
+            isLotto -> gameOptions
+            isTips -> tipsOptions
+            else -> skrabelodOptions
+        }
+        (base + purchase.game).distinct()
     }
 
-    var game by remember(purchase.id) { mutableStateOf(purchase.game) }
-    var club by remember(purchase.id) { mutableStateOf(purchase.club) }
-    var priceText by remember(purchase.id) { mutableStateOf(trimZeros(purchase.price)) }
+    var game by rememberSaveable(purchase.id) { mutableStateOf(purchase.game) }
+    var club by rememberSaveable(purchase.id) { mutableStateOf(purchase.club) }
+    var priceText by rememberSaveable(purchase.id) { mutableStateOf(trimZeros(purchase.price)) }
     val initialDt = remember(purchase.id) { purchase.timestamp.toLocalDateTime() }
-    var date by remember(purchase.id) { mutableStateOf(initialDt.toLocalDate()) }
-    var time by remember(purchase.id) { mutableStateOf(initialDt.toLocalTime()) }
-    var showDatePicker by remember { mutableStateOf(false) }
-    var showTimePicker by remember { mutableStateOf(false) }
+    var date by rememberSaveable(purchase.id) { mutableStateOf(initialDt.toLocalDate()) }
+    var time by rememberSaveable(purchase.id) { mutableStateOf(initialDt.toLocalTime()) }
+    var showDatePicker by rememberSaveable { mutableStateOf(false) }
+    var showTimePicker by rememberSaveable { mutableStateOf(false) }
 
     val price = priceText.replace(',', '.').toDoubleOrNull()
     val canSave = game.isNotBlank() && price != null && price > 0
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (isLotto) R.string.edit_purchase_title else R.string.edit_scratch_title)) },
+        title = {
+            Text(
+                stringResource(
+                    when {
+                        isLotto -> R.string.edit_purchase_title
+                        isTips -> R.string.edit_tips_title
+                        else -> R.string.edit_scratch_title
+                    }
+                )
+            )
+        },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -95,7 +114,13 @@ fun EditPurchaseDialog(
                 // Spil / type
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        stringResource(if (isLotto) R.string.label_game else R.string.label_type),
+                        stringResource(
+                            when {
+                                isLotto -> R.string.label_game
+                                isTips -> R.string.label_tips
+                                else -> R.string.label_type
+                            }
+                        ),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

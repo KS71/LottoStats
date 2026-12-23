@@ -44,6 +44,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.appcompat.app.AppCompatDelegate
@@ -81,16 +82,18 @@ fun SettingsScreen(
     val availableLotterier by viewModel.availableLotterier.collectAsState()
     val availableClubs by viewModel.availableClubs.collectAsState()
     val availableSkrabelodder by viewModel.availableSkrabelodder.collectAsState()
+    val availableTips by viewModel.availableTips.collectAsState()
     val clubsEnabled by viewModel.clubsEnabled.collectAsState()
     val lotterierEnabled by viewModel.lotterierEnabled.collectAsState()
     val skrabelodderEnabled by viewModel.skrabelodderEnabled.collectAsState()
+    val tipsEnabled by viewModel.tipsEnabled.collectAsState()
 
-    var editItem by remember { mutableStateOf<Pair<String, String>?>(null) }
-    var newItemName by remember { mutableStateOf("") }
-    var deleteItem by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var editItem by rememberSaveable { mutableStateOf<Pair<String, String>?>(null) }
+    var newItemName by rememberSaveable { mutableStateOf("") }
+    var deleteItem by rememberSaveable { mutableStateOf<Pair<String, String>?>(null) }
     
-    var addItemType by remember { mutableStateOf<String?>(null) }
-    var addItemName by remember { mutableStateOf("") }
+    var addItemType by rememberSaveable { mutableStateOf<String?>(null) }
+    var addItemName by rememberSaveable { mutableStateOf("") }
 
     // Launcher til at oprette en JSON-fil (eksport)
     val exportLauncher = rememberLauncherForActivityResult(
@@ -188,7 +191,7 @@ fun SettingsScreen(
             LanguageSelector()
 
             // Sektion: Anonym brugsstatistik (valgfri, fra som standard)
-            var analyticsOn by remember { mutableStateOf(dk.lottotracker.Analytics.isEnabled(context)) }
+            var analyticsOn by rememberSaveable { mutableStateOf(dk.lottotracker.Analytics.isEnabled(context)) }
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -227,6 +230,16 @@ fun SettingsScreen(
                         description = stringResource(R.string.settings_toggle_clubs_desc),
                         checked = clubsEnabled,
                         onCheckedChange = { viewModel.setClubsEnabled(it) }
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
+                    ToggleRow(
+                        title = stringResource(R.string.settings_toggle_tips_title),
+                        description = stringResource(R.string.settings_toggle_tips_desc),
+                        checked = tipsEnabled,
+                        onCheckedChange = { viewModel.setTipsEnabled(it) }
                     )
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 20.dp),
@@ -398,6 +411,21 @@ fun SettingsScreen(
                         Text(stringResource(R.string.settings_add_game_button))
                     }
 
+                    if (tipsEnabled) {
+                        SectionLabel(stringResource(R.string.settings_label_tips))
+                        if (availableTips.isEmpty()) EmptyHint(stringResource(R.string.settings_empty_tips))
+                        availableTips.forEach { tips ->
+                            NameRow(
+                                name = tips,
+                                onEdit = { editItem = "tips" to tips; newItemName = tips },
+                                onDelete = { deleteItem = "tips" to tips }
+                            )
+                        }
+                        TextButton(onClick = { addItemType = "tips"; addItemName = "" }, modifier = Modifier.padding(horizontal = 12.dp)) {
+                            Text(stringResource(R.string.settings_add_tips_button))
+                        }
+                    }
+
                     if (lotterierEnabled) {
                         SectionLabel(stringResource(R.string.settings_label_lotterier))
                         if (availableLotterier.isEmpty()) EmptyHint(stringResource(R.string.settings_empty_lotterier))
@@ -520,6 +548,7 @@ fun SettingsScreen(
                     stringResource(
                         when (editItem!!.first) {
                             "game" -> R.string.settings_edit_game_title
+                            "tips" -> R.string.settings_edit_tips_title
                             "lotteri" -> R.string.settings_edit_lotteri_title
                             "skrabelod" -> R.string.settings_edit_skrabelod_title
                             else -> R.string.settings_edit_club_title
@@ -543,6 +572,7 @@ fun SettingsScreen(
                     val (type, oldName) = editItem!!
                     when (type) {
                         "game" -> viewModel.renameGame(oldName, newItemName)
+                        "tips" -> viewModel.renameTips(oldName, newItemName)
                         "lotteri" -> viewModel.renameLotteri(oldName, newItemName)
                         "skrabelod" -> viewModel.renameSkrabelod(oldName, newItemName)
                         else -> viewModel.renameClub(oldName, newItemName)
@@ -565,6 +595,7 @@ fun SettingsScreen(
                     stringResource(
                         when (addItemType) {
                             "game" -> R.string.settings_add_game_title
+                            "tips" -> R.string.settings_add_tips_title
                             "lotteri" -> R.string.settings_add_lotteri_title
                             "skrabelod" -> R.string.settings_add_skrabelod_title
                             else -> R.string.settings_add_club_title
@@ -584,6 +615,7 @@ fun SettingsScreen(
                 TextButton(onClick = {
                     when (addItemType) {
                         "game" -> viewModel.addCustomGame(addItemName)
+                        "tips" -> viewModel.addCustomTips(addItemName)
                         "lotteri" -> viewModel.addCustomLotteri(addItemName)
                         "skrabelod" -> viewModel.addCustomSkrabelod(addItemName)
                         else -> viewModel.addCustomClub(addItemName)
@@ -602,6 +634,7 @@ fun SettingsScreen(
         val label = stringResource(
             when (type) {
                 "game" -> R.string.settings_delete_label_game
+                "tips" -> R.string.settings_delete_label_tips
                 "lotteri" -> R.string.settings_delete_label_lotteri
                 "skrabelod" -> R.string.settings_delete_label_skrabelod
                 else -> R.string.settings_delete_label_club
@@ -617,6 +650,7 @@ fun SettingsScreen(
                 TextButton(onClick = {
                     when (type) {
                         "game" -> viewModel.deleteGame(name)
+                        "tips" -> viewModel.deleteTips(name)
                         "lotteri" -> viewModel.deleteLotteri(name)
                         "skrabelod" -> viewModel.deleteSkrabelod(name)
                         else -> viewModel.deleteClub(name)

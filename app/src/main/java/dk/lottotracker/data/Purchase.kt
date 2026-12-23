@@ -25,6 +25,6 @@ data class Purchase(
     val price: Double,
     val timestamp: Long,
     val won: Double? = null
-) {
+) : java.io.Serializable {
     val isResolved: Boolean get() = won != null
 }

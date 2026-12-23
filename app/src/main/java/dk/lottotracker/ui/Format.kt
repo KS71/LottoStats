@@ -29,11 +29,34 @@ val DEFAULT_LOTTERIER = listOf(
  */
 val DEFAULT_SKRABELODDER = listOf("Skrabelod")
 
+/**
+ * Tipskuponer (Tips-kategorien). Man køber rækker før kampene spilles, så
+ * resultatet kendes først bagefter - præcis som lotto.
+ */
+val DEFAULT_TIPS = listOf(
+    "Tips 13",
+    "Tips 12",
+    "Tips 10",
+    "Tips 8",
+    "Tips 7",
+    "Tips 6",
+    "Tips 4"
+)
+
 const val CATEGORY_LOTTO = "Lotto"
 const val CATEGORY_LOTTERI = "Lotteri"
 
 /** Skrabelod: køb og resultat sker samtidig, så [Purchase.won] sættes med det samme. */
 const val CATEGORY_SKRABELOD = "Skrabelod"
+
+const val CATEGORY_TIPS = "Tips"
+
+/**
+ * Lotto og tips købes før resultatet kendes, så de kan stå som "afventer".
+ * Lotterier og skrabelodder er afgjort i samme øjeblik de registreres.
+ */
+fun awaitsResult(category: String): Boolean =
+    category == CATEGORY_LOTTO || category == CATEGORY_TIPS
 
 private val DA = Locale("da", "DK")
 private val dateTimeFmt = DateTimeFormatter.ofPattern("dd/MM/yyyy 'kl.' HH:mm")

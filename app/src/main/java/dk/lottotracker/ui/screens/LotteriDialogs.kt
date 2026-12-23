@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -80,11 +81,11 @@ fun AddWinDialog(
     onSave: (Double, Long) -> Unit
 ) {
     val now = remember { LocalDateTime.now().withSecond(0).withNano(0) }
-    var amountText by remember { mutableStateOf("") }
-    var date by remember { mutableStateOf(now.toLocalDate()) }
-    var time by remember { mutableStateOf(now.toLocalTime()) }
-    var showDatePicker by remember { mutableStateOf(false) }
-    var showTimePicker by remember { mutableStateOf(false) }
+    var amountText by rememberSaveable { mutableStateOf("") }
+    var date by rememberSaveable { mutableStateOf(now.toLocalDate()) }
+    var time by rememberSaveable { mutableStateOf(now.toLocalTime()) }
+    var showDatePicker by rememberSaveable { mutableStateOf(false) }
+    var showTimePicker by rememberSaveable { mutableStateOf(false) }
     val parsed = amountText.replace(',', '.').toDoubleOrNull()
 
     AlertDialog(
@@ -162,12 +163,12 @@ fun EditLotteriEntryDialog(
 ) {
     val isPayment = purchase.price > 0.0
     val initialAmount = if (isPayment) purchase.price else (purchase.won ?: 0.0)
-    var amountText by remember { mutableStateOf(if (initialAmount == 0.0) "" else initialAmount.toString()) }
+    var amountText by rememberSaveable { mutableStateOf(if (initialAmount == 0.0) "" else initialAmount.toString()) }
     val initialDt = remember(purchase.id) { purchase.timestamp.toLocalDateTime() }
-    var date by remember { mutableStateOf(initialDt.toLocalDate()) }
-    var time by remember { mutableStateOf(initialDt.toLocalTime()) }
-    var showDatePicker by remember { mutableStateOf(false) }
-    var showTimePicker by remember { mutableStateOf(false) }
+    var date by rememberSaveable { mutableStateOf(initialDt.toLocalDate()) }
+    var time by rememberSaveable { mutableStateOf(initialDt.toLocalTime()) }
+    var showDatePicker by rememberSaveable { mutableStateOf(false) }
+    var showTimePicker by rememberSaveable { mutableStateOf(false) }
     val parsed = amountText.replace(',', '.').toDoubleOrNull()
 
     AlertDialog(

@@ -32,6 +32,7 @@ class PurchaseViewModel(app: Application) : AndroidViewModel(app) {
     private val _customGames = MutableStateFlow(prefs.getStringSet("custom_games", emptySet())?.toList() ?: emptyList())
     private val _customLotterier = MutableStateFlow(prefs.getStringSet("custom_lotterier", emptySet())?.toList() ?: emptyList())
     private val _customSkrabelodder = MutableStateFlow(prefs.getStringSet("custom_skrabelodder", emptySet())?.toList() ?: emptyList())
+    private val _customTips = MutableStateFlow(prefs.getStringSet("custom_tips", emptySet())?.toList() ?: emptyList())
     private val _customClubs = MutableStateFlow(prefs.getStringSet("custom_clubs", emptySet())?.toList() ?: emptyList())
 
     /**
@@ -42,11 +43,13 @@ class PurchaseViewModel(app: Application) : AndroidViewModel(app) {
     private val _hiddenGames = MutableStateFlow(prefs.getStringSet("hidden_games", emptySet()) ?: emptySet())
     private val _hiddenLotterier = MutableStateFlow(prefs.getStringSet("hidden_lotterier", emptySet()) ?: emptySet())
     private val _hiddenSkrabelodder = MutableStateFlow(prefs.getStringSet("hidden_skrabelodder", emptySet()) ?: emptySet())
+    private val _hiddenTips = MutableStateFlow(prefs.getStringSet("hidden_tips", emptySet()) ?: emptySet())
     private val _hiddenClubs = MutableStateFlow(prefs.getStringSet("hidden_clubs", emptySet()) ?: emptySet())
 
     val customGames: StateFlow<List<String>> = _customGames
     val customLotterier: StateFlow<List<String>> = _customLotterier
     val customSkrabelodder: StateFlow<List<String>> = _customSkrabelodder
+    val customTips: StateFlow<List<String>> = _customTips
     val customClubs: StateFlow<List<String>> = _customClubs
 
     /**
@@ -63,6 +66,9 @@ class PurchaseViewModel(app: Application) : AndroidViewModel(app) {
     private val _skrabelodderEnabled = MutableStateFlow(prefs.getBoolean("skrabelodder_enabled", true))
     val skrabelodderEnabled: StateFlow<Boolean> = _skrabelodderEnabled
 
+    private val _tipsEnabled = MutableStateFlow(prefs.getBoolean("tips_enabled", true))
+    val tipsEnabled: StateFlow<Boolean> = _tipsEnabled
+
     fun setClubsEnabled(enabled: Boolean) {
         prefs.edit().putBoolean("clubs_enabled", enabled).apply()
         _clubsEnabled.value = enabled
@@ -76,6 +82,11 @@ class PurchaseViewModel(app: Application) : AndroidViewModel(app) {
     fun setSkrabelodderEnabled(enabled: Boolean) {
         prefs.edit().putBoolean("skrabelodder_enabled", enabled).apply()
         _skrabelodderEnabled.value = enabled
+    }
+
+    fun setTipsEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean("tips_enabled", enabled).apply()
+        _tipsEnabled.value = enabled
     }
 
     private val _lastBackupTime = MutableStateFlow(prefs.getLong("last_backup_time", 0L))
@@ -107,6 +118,14 @@ class PurchaseViewModel(app: Application) : AndroidViewModel(app) {
     ) { custom, hidden ->
         (DEFAULT_SKRABELODDER + custom).distinct().filterNot { it in hidden }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DEFAULT_SKRABELODDER)
+
+    /** Alle tipskuponer (Standard + Custom), minus dem brugeren har fjernet. */
+    val availableTips: StateFlow<List<String>> = combine(
+        _customTips,
+        _hiddenTips
+    ) { custom, hidden ->
+        (DEFAULT_TIPS + custom).distinct().filterNot { it in hidden }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DEFAULT_TIPS)
 
     /** Klubber fra data + custom, minus dem brugeren har fjernet. */
     val availableClubs: StateFlow<List<String>> = combine(
@@ -228,6 +247,15 @@ class PurchaseViewModel(app: Application) : AndroidViewModel(app) {
         _hiddenSkrabelodder.value = hidden
     }
 
+    private fun saveTips(custom: List<String>, hidden: Set<String>) {
+        prefs.edit()
+            .putStringSet("custom_tips", custom.toSet())
+            .putStringSet("hidden_tips", hidden)
+            .apply()
+        _customTips.value = custom
+        _hiddenTips.value = hidden
+    }
+
     private fun saveClubs(custom: List<String>, hidden: Set<String>) {
         prefs.edit()
             .putStringSet("custom_clubs", custom.toSet())
@@ -326,6 +354,35 @@ class PurchaseViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { dao.renameGame(oldName, trimmedNew) }
     }
 
+    fun addCustomTips(tips: String) {
+        val trimmed = tips.trim()
+        if (trimmed.isBlank()) return
+        val hidden = _hiddenTips.value - trimmed
+        val custom = if (DEFAULT_TIPS.contains(trimmed) || _customTips.value.contains(trimmed)) {
+            _customTips.value
+        } else {
+            _customTips.value + trimmed
+        }
+        saveTips(custom, hidden)
+    }
+
+    fun deleteTips(tips: String) {
+        saveTips(_customTips.value - tips, _hiddenTips.value + tips)
+    }
+
+    fun renameTips(oldName: String, newName: String) {
+        val trimmedNew = newName.trim()
+        if (trimmedNew.isBlank() || oldName == trimmedNew) return
+
+        val custom = (_customTips.value - oldName)
+            .let { if (DEFAULT_TIPS.contains(trimmedNew) || it.contains(trimmedNew)) it else it + trimmedNew }
+        val hidden = (_hiddenTips.value - trimmedNew)
+            .let { if (DEFAULT_TIPS.contains(oldName)) it + oldName else it }
+        saveTips(custom, hidden)
+
+        viewModelScope.launch { dao.renameGame(oldName, trimmedNew) }
+    }
+
     fun addCustomClub(club: String) {
         val trimmed = club.trim()
         if (trimmed.isBlank()) return
@@ -367,6 +424,25 @@ class PurchaseViewModel(app: Application) : AndroidViewModel(app) {
                     category = CATEGORY_LOTTO,
                     game = game,
                     club = club.trim(),
+                    price = price,
+                    timestamp = timestamp
+                )
+            )
+        }
+    }
+
+    /**
+     * Ny tipskupon. Kampene spilles efter købet, så gevinsten står åben indtil
+     * resultatet tastes ind - ligesom lotto. Tips spilles uden klub.
+     */
+    fun addTipsPurchase(tips: String, price: Double, timestamp: Long) {
+        dk.lottotracker.Analytics.log("add_purchase", "category" to "tips")
+        viewModelScope.launch {
+            dao.insert(
+                Purchase(
+                    category = CATEGORY_TIPS,
+                    game = tips,
+                    club = "",
                     price = price,
                     timestamp = timestamp
                 )

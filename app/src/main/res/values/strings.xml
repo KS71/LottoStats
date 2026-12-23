@@ -25,6 +25,20 @@
     <string name="category_lotto">Lotto</string>
     <string name="category_lotteri">Lotteri</string>
     <string name="category_skrabelod">Skrabelod</string>
+    <string name="category_tips">Tips</string>
+    <string name="label_tips">Tipskupon</string>
+    <string name="add_tips_title">Nyt tips</string>
+    <string name="edit_tips_title">Rediger tips</string>
+    <string name="type_label_tips">Tips</string>
+    <string name="no_tips_hint">Du har ingen tipskuponer. Tilføj en under Indstillinger → Dine tips.</string>
+    <string name="settings_toggle_tips_title">Tips</string>
+    <string name="settings_toggle_tips_desc">Slå til hvis du spiller tips, fx Tips 13. Du køber rækker og taster gevinsten ind, når kampene er spillet.</string>
+    <string name="settings_label_tips">DINE TIPS</string>
+    <string name="settings_empty_tips">Ingen tipskuponer endnu.</string>
+    <string name="settings_add_tips_button">+ Tilføj tipskupon</string>
+    <string name="settings_add_tips_title">Tilføj tipskupon</string>
+    <string name="settings_edit_tips_title">Rediger tipskupon</string>
+    <string name="settings_delete_label_tips">tipskuponen</string>
 
     <string name="solo_club_label">Alene</string>
     <string name="result_pending">Afventer</string>
@@ -123,6 +137,8 @@
     <string name="guide_type_lotto_body">Du køber en eller flere rækker, måske en hel kupon, til en trækning, og først bagefter ved du, om du vandt. Derfor får købet status \"Afventer\", indtil du selv taster resultatet ind.</string>
     <string name="guide_type_lotteri_timing">Betaling og gevinst hænger ikke sammen</string>
     <string name="guide_type_lotteri_body">Du betaler for et lodnummer - måske hver måned eller hvert kvartal - og beholder nummeret i lang tid. Gevinster dukker op undervejs uden at høre til én bestemt betaling. Derfor registrerer du betalinger og gevinster hver for sig, og der findes ingen \"Afventer\".</string>
+    <string name="guide_type_tips_timing">Resultatet kommer efter kampene</string>
+    <string name="guide_type_tips_body">Du gætter på udfaldet af en række fodboldkampe og køber de rækker, du vil spille. Først når kampene er spillet, ved du om der var gevinst, så kuponen står som \"Afventer\" indtil du taster resultatet ind. Tips spilles uden klub.</string>
     <string name="guide_type_skrabelod_timing">Resultatet kender du med det samme</string>
     <string name="guide_type_skrabelod_body">Du skraber loddet på stedet og ved straks, om der var gevinst. Derfor taster du pris og gevinst ind på én gang. Vandt du ingenting, lader du bare gevinstfeltet stå tomt.</string>
     <string name="guide_howto_card_title">Sådan gør du</string>
